@@ -453,8 +453,16 @@ class MainWindow(QMainWindow):
         overlays.setToolTipsVisible(True)
         cur = _safe(lambda: self._client.overlays(), {}) or {}
         for key, label, tip in (
-            ("detection", "Caixas de detecção", "Exibir uma caixa ao redor de cada pessoa detectada."),
-            ("faces", "Caixas de rosto", "Exibir caixas de reconhecimento facial com o nome identificado."),
+            (
+                "detection",
+                "Caixas de detecção",
+                "Exibir uma caixa ao redor de cada pessoa detectada.",
+            ),
+            (
+                "faces",
+                "Caixas de rosto",
+                "Exibir caixas de reconhecimento facial com o nome identificado.",
+            ),
             ("pose", "Esqueleto corporal", "Exibir o esqueleto corporal da pessoa rastreada."),
             (
                 "prediction",

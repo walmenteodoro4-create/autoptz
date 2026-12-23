@@ -55,8 +55,6 @@ def _bundled_osnet_path() -> Path:
     return candidates[0]
 
 
-
-
 def _normalize(vec: NDArray[np.floating]) -> NDArray[np.float32]:
     v = np.asarray(vec, dtype=np.float32).ravel()
     n = float(np.linalg.norm(v))

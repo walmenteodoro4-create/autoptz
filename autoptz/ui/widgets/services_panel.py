@@ -181,7 +181,9 @@ class ServicesPanel(QWidget):
         mod_head.addWidget(section_label("Módulos"))
         mod_head.addStretch(1)
         self._enable_all = QPushButton("Ativar todos")
-        self._enable_all.setToolTip("Reativar todos os módulos (remove as desativações escolhidas).")
+        self._enable_all.setToolTip(
+            "Reativar todos os módulos (remove as desativações escolhidas)."
+        )
         self._enable_all.setMinimumHeight(22)
         self._enable_all.clicked.connect(lambda: _safe(self._client.resetFeatureOverrides, None))
         mod_head.addWidget(self._enable_all)

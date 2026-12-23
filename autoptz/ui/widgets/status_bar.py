@@ -179,7 +179,9 @@ class StatusBar(QWidget):
     def _refresh_metrics(self) -> None:
         m = _safe(lambda: self._client.systemMetrics(), {}) or {}
         if not bool(m.get("available", False)):
-            self._metrics.setText("CPU -- · Memória do sistema -- · Aplicativo -- · Memória do app --")
+            self._metrics.setText(
+                "CPU -- · Memória do sistema -- · Aplicativo -- · Memória do app --"
+            )
             return
         self._metrics.setText(
             f"CPU {float(m.get('cpu_percent', 0.0)):.0f}% · "

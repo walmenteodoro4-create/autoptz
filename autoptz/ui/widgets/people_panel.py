@@ -170,7 +170,9 @@ class PeoplePanel(QWidget):
                 self._recognized_box.addWidget(self._recognized_card(rec))
         else:
             self._recognized_box.addWidget(
-                _empty("Nenhum rosto sem identificação — inicie o sistema e direcione uma câmera para alguém")
+                _empty(
+                    "Nenhum rosto sem identificação — inicie o sistema e direcione uma câmera para alguém"
+                )
             )
 
         n = len(registered)

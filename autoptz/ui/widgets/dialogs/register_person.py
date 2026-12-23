@@ -91,7 +91,10 @@ class RegisterPersonDialog(QDialog):
         col.setSpacing(12)
 
         col.addWidget(
-            QLabel("Escolha uma foto de perfil" + (" e informe o nome desta pessoa:" if register else ":"))
+            QLabel(
+                "Escolha uma foto de perfil"
+                + (" e informe o nome desta pessoa:" if register else ":")
+            )
         )
         self._strip = _PhotoStrip(photo_uris, name)
         col.addWidget(self._strip)

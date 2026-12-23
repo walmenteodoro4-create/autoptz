@@ -39,7 +39,6 @@ class TestBestReidDevice:
         assert _best_reid_device() in {"mps", "cuda", "cpu"}
 
 
-
 class TestBundledWeights:
     def test_bundled_path_points_to_package_models(self):
         path = reid_module._bundled_osnet_path()

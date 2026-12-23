@@ -303,7 +303,9 @@ class CameraTile(QWidget):
             cur = ""
         self._target_choices = [("Anyone", "")]
         for pdict in people:
-            self._target_choices.append((pdict.get("name") or "(sem identificação)", pdict.get("id") or ""))
+            self._target_choices.append(
+                (pdict.get("name") or "(sem identificação)", pdict.get("id") or "")
+            )
         self._update_target_button(cur)
 
     def _update_target_button(self, current_id: str = "") -> None:
