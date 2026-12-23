@@ -42,31 +42,31 @@ dispositivo estiver indisponível (mantendo a pré-visualização sempre que pos
 Requer **Python 3.12 ou superior**.
 
 ```bash
-git clone https://github.com/AutoPTZ/autoptz
+git clone -b wita-cam/development https://github.com/walmenteodoro4-create/autoptz.git
 cd autoptz
 
-# Create a venv at the PROJECT ROOT (not inside autoptz/)
+# Crie o ambiente virtual na raiz do projeto (não dentro da pasta autoptz/)
 python3.12 -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 
-# Full stack (detection + tracking + UI), editable source checkout:
+# Instalação completa (detecção + rastreamento + interface):
 python tools/install.py --editable
 
-python -m autoptz                # launch the app
-python -m autoptz --selftest     # verify the foundations and exit
+python -m autoptz                # abrir o aplicativo
+python -m autoptz --selftest     # verificar os componentes básicos e sair
 ```
 
-Use **Engine → Models...** to cache the detector tiers and pose model in
-the platform app-data dir. Without required models, AutoPTZ disables the affected
-feature controls and still keeps live preview available where possible. Missing
-detector tiers are not fetched on switch unless automatic model downloads are
-enabled in that window.
+Use **Motor → Modelos...** para baixar e armazenar os modelos de detecção e pose na
+pasta de dados do aplicativo. Sem os modelos necessários, o sistema desativa os recursos
+afetados e mantém a pré-visualização disponível sempre que possível. Níveis de detecção ausentes
+não são baixados ao trocar de nível, a menos que os downloads automáticos estejam
+ativados nessa janela.
 
-### Picking your accelerator
+### Escolhendo o acelerador de processamento
 
-`tools/install.py` detects the OS/GPU and prints every pip command before it
-runs it. Use `--dry-run` to review the plan. Static requirements files cannot
-inspect CUDA/TensorRT, so you can still force the ONNX Runtime wheel explicitly:
+O script `tools/install.py` identifica o sistema operacional e a GPU e mostra os comandos pip antes de
+executá-los. Use `--dry-run` para revisar o plano. Arquivos de dependências estáticos não conseguem
+detectar CUDA/TensorRT; por isso, ainda é possível escolher explicitamente a versão do ONNX Runtime:
 
 ```bash
 python tools/install.py --dry-run
@@ -75,31 +75,31 @@ python tools/install.py --accelerator openvino --editable
 python tools/install.py --accelerator cpu --editable
 ```
 
-Only one `onnxruntime*` wheel can be installed at a time — see
+Apenas um pacote `onnxruntime*` pode estar instalado por vez — consulte
 [Performance](docs/performance.md).
 
 ## Instaladores
 
-Pre-built installers are published on the
-[Releases page](https://github.com/AutoPTZ/autoptz/releases): a macOS `.dmg`, a
-Windows installer (`.exe`), and a Linux `AppImage`. To build them yourself see
+Os instaladores prontos serão publicados na
+[página de versões](https://github.com/walmenteodoro4-create/autoptz/releases): `.dmg` para macOS, 
+instalador `.exe` para Windows e `AppImage` para Linux. Para gerar os instaladores, consulte
 [docs/building.md](docs/building.md).
 
-After install, **Help → Updates → Check Now…** downloads the matching OS asset,
-starts it, and closes AutoPTZ so the update can finish. If a release is missing
-your OS asset, AutoPTZ opens the release page instead.
+Após a instalação, o menu de atualizações verifica e baixa o instalador compatível com o sistema operacional, 
+inicia a instalação e fecha o aplicativo para concluir a atualização. Se não houver um instalador
+para seu sistema, a página de versões será aberta.
 
 ## Documentação
 
-| Doc | What's in it |
+| Documento | Conteúdo |
 | --- | --- |
-| [Installation](docs/installation.md)   | From source + pre-built installers, per platform. |
-| [Configuration](docs/configuration.md) | Every tuning knob: detector tier, detect interval, framing, smoothing, PTZ gains. |
-| [Performance](docs/performance.md)     | Cross-platform device/precision matrix + the `ep_compare` benchmark. |
-| [Building](docs/building.md)           | PyInstaller bundles → DMG / Windows installer / AppImage. |
-| [Architecture](docs/architecture.md)   | Module map and the per-frame data flow. |
-| [Troubleshooting](docs/troubleshooting.md) | Common issues (no boxes, wrong camera, slow tracking). |
-| [Contributing](CONTRIBUTING.md)        | Dev setup, lint/type/test gates, branch policy. |
+| [Instalação](docs/installation.md) | Código-fonte e instaladores por plataforma. |
+| [Configuração](docs/configuration.md) | Ajustes do detector, intervalos, enquadramento, suavização e PTZ. |
+| [Desempenho](docs/performance.md) | Matriz de dispositivos e benchmark de aceleração. |
+| [Compilação](docs/building.md) | Geração de pacotes e instaladores para cada sistema. |
+| [Arquitetura](docs/architecture.md) | Módulos e fluxo de processamento por quadro. |
+| [Solução de problemas](docs/troubleshooting.md) | Problemas comuns de detecção, câmera e desempenho. |
+| [Contribuição](CONTRIBUTING.md) | Ambiente de desenvolvimento, verificações e branches. |
 
 ## Licença e modelos
 
