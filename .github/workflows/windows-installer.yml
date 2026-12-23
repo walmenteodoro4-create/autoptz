@@ -1,0 +1,44 @@
+name: WITA CAM Windows installer
+
+on:
+  push:
+    branches: ["wita-cam/development"]
+    paths:
+      - ".github/workflows/windows-installer.yml"
+      - "autoptz/**"
+      - "packaging/**"
+      - "requirements/**"
+      - "tools/**"
+      - "pyproject.toml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wita-cam-windows-installer
+  cancel-in-progress: false
+
+jobs:
+  windows-installer:
+    name: Build Windows x64 installer
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: Build offline Windows app and installer
+        env:
+          MAKE_INSTALLER: "1"
+        run: powershell -ExecutionPolicy Bypass -File packaging\\build_windows.ps1
+      - name: Upload verified installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: wita-cam-windows-installer
+          path: dist/*-setup.exe
+          if-no-files-found: error
+          compression-level: 0
