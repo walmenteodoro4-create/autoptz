@@ -1580,9 +1580,9 @@ class TestCameraTileHelpers:
     def test_target_button_label(self, qapp) -> None:
         from autoptz.ui.widgets.camera_tile import _format_target_button_label
 
-        assert _format_target_button_label("Anyone") == "Track: Anyone ▾"
-        assert _format_target_button_label("Alice") == "Track: Alice ▾"
-        assert _format_target_button_label("ID 4") == "Track: ID 4 ▾"
+        assert _format_target_button_label("Anyone") == "Alvo: Anyone ▾"
+        assert _format_target_button_label("Alice") == "Alvo: Alice ▾"
+        assert _format_target_button_label("ID 4") == "Alvo: ID 4 ▾"
 
     def test_context_menu_action_labels(self, qapp) -> None:
         from autoptz.ui.widgets.camera_tile import _context_menu_action_labels
@@ -1886,7 +1886,7 @@ win = MainWindow(client, log_model=LogListModel(), frame_source=ShmFrameSource()
 try:
     act = getattr(win, "_act_experimental", None)
     assert act is not None, "MainWindow has no _act_experimental action"
-    assert "Experimental Features" in act.text()
+    assert "Recursos experimentais" in act.text()
 
     engine_actions = None
     help_actions = None
@@ -1895,18 +1895,18 @@ try:
         if sub is None:
             continue
         name = menu_action.text().replace("&", "")
-        if name == "Engine":
+        if name == "Motor":
             engine_actions = list(sub.actions())
-        elif name == "Help":
+        elif name == "Ajuda":
             help_actions = list(sub.actions())
     assert engine_actions is not None and help_actions is not None
     assert act not in engine_actions, "experimental must NOT be in Engine"
     assert act in help_actions, "_act_experimental is not in the Help menu"
 
     texts = [a.text() for a in help_actions]
-    mark_i = next(i for i, t in enumerate(texts) if "Run AutoPTZ Mark" in (t or ""))
+    mark_i = next(i for i, t in enumerate(texts) if "Executar teste de desempenho" in (t or ""))
     exp_i = help_actions.index(act)
-    about_i = next(i for i, t in enumerate(texts) if "About AutoPTZ" in (t or ""))
+    about_i = next(i for i, t in enumerate(texts) if "Sobre o WITA CAM" in (t or ""))
     assert mark_i < exp_i < about_i, texts
 
     opened = {{}}
@@ -2283,8 +2283,8 @@ client = EngineClient(store=ConfigStore(db_path=Path({str(tmp_path / "cfg.db")!r
 win = MainWindow(client, log_model=LogListModel(), frame_source=ShmFrameSource())
 try:
     texts = [a.text() for a in win.findChildren(QAction)]
-    assert any("Run AutoPTZ Mark" in (t or "") for t in texts), texts
-    assert any("Experimental Features" in (t or "") for t in texts), texts
+    assert any("Executar teste de desempenho" in (t or "") for t in texts), texts
+    assert any("Recursos experimentais" in (t or "") for t in texts), texts
 finally:
     win.close()
 """
