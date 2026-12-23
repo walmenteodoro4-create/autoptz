@@ -16,7 +16,7 @@ insightface cache so face enrolment works when later run OFFLINE — the fix for
 ``--detector-only``.  ReID (boxmot) weights use their upstream cache and are not
 fetched here.
 
-Exit code 0 if a usable detector ONNX is available afterwards, 1 otherwise.  A
+Exit code 0 only when at least one detector ONNX is available afterwards, 1 otherwise. Pose and face models are optional.  A
 failed face download is a warning only (face is optional), not a hard failure.
 """
 
@@ -83,13 +83,14 @@ def main(argv: list[str] | None = None) -> int:
         return 1 if remove_failed else 0
 
     failed: list[str] = []
-    ok_any = False
+    detector_ok = False
     for row in mgr.ensure_app_models(
         include_pose=not args.detector_only,
         progress=lambda label, value, total: log.info("[%d/%d] %s", value, total, label),
     ):
         if row["state"] == "ok":
-            ok_any = True
+            if row.get("key", "").startswith("detector_"):
+                detector_ok = True
             log.info("  → ready: %s", row["path"])
         else:
             failed.append(f"{row['name']}: {row['error']}")
@@ -121,7 +122,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             log.info("  → ready: insightface buffalo_l")
 
-    return 0 if ok_any and not failed else (0 if ok_any else 1)
+    return 0 if detector_ok else 1
 
 
 if __name__ == "__main__":
