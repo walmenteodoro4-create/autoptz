@@ -7,7 +7,7 @@ detection working even when later run offline:
     python -m tools.fetch_models --cache-dir /tmp/m
     python -m tools.fetch_models --remove       # delete AutoPTZ-managed models
 
-It downloads/exports the detector tiers and pose model into the platform
+It downloads/exports detector tiers, pose, and OSNet ReID into the platform
 app-data ``…/AutoPTZ/models`` dir (the same dir
 :class:`autoptz.engine.runtime.models.ModelManager` reads at engine start), and
 pre-downloads the face-recognition pack (insightface ``buffalo_l``) into the
@@ -25,7 +25,56 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+
+
+OSNET_FILENAME = "osnet_x0_25_msmt17.pt"
+OSNET_GOOGLE_DRIVE_ID = "1sSwXSUlj4_tHZequ_iZ8w_Jh0VaRQMqF"
+OSNET_MIN_BYTES = 1_000_000
 from pathlib import Path
+
+
+
+def ensure_reid_model(cache_dir: Path, log: logging.Logger) -> bool:
+    """Download and CPU-load-test OSNet so packaged builds work fully offline."""
+    destination = cache_dir / OSNET_FILENAME
+    destination.parent.mkdir(parents=True, exist_ok=True)
+
+    if not destination.is_file() or destination.stat().st_size < OSNET_MIN_BYTES:
+        destination.unlink(missing_ok=True)
+        try:
+            import gdown
+        except ImportError:
+            log.error("gdown is required to prefetch the OSNet ReID checkpoint.")
+            return False
+        log.info("Fetching OSNet ReID checkpoint into %s ...", destination)
+        downloaded = gdown.download(
+            id=OSNET_GOOGLE_DRIVE_ID,
+            output=str(destination),
+            quiet=False,
+        )
+        if not downloaded or not destination.is_file():
+            log.error("OSNet checkpoint download failed.")
+            return False
+
+    if destination.stat().st_size < OSNET_MIN_BYTES:
+        log.error("OSNet checkpoint is incomplete or invalid: %s", destination)
+        destination.unlink(missing_ok=True)
+        return False
+
+    # A file existing on disk is not enough: instantiate the exact runtime
+    # backend against the local path so a broken checkpoint/API fails the build.
+    try:
+        from autoptz.engine.pipeline.reid import BodyReID
+
+        backend = BodyReID(weights=destination, device="cpu")
+        if not backend.available:
+            log.error("OSNet checkpoint was downloaded but BoxMOT could not load it.")
+            return False
+        log.info("OSNet checkpoint loaded successfully on CPU: %s", destination)
+        return True
+    except Exception as exc:  # noqa: BLE001
+        log.error("OSNet load validation failed: %s", exc, exc_info=True)
+        return False
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -103,6 +152,13 @@ def main(argv: list[str] | None = None) -> int:
             "\n  - ".join(failed),
         )
 
+    # ReID is required for identity-preserving recovery after occlusion. Unlike
+    # the optional face pack, a missing OSNet checkpoint makes the Windows build
+    # incomplete, because first-run internet access is not guaranteed.
+    reid_ok = ensure_reid_model(mgr.cache_dir, log)
+    if not reid_ok:
+        failed.append("OSNet ReID checkpoint: unavailable or failed CPU load test")
+
     # Face pack (insightface buffalo_l): pre-download so offline runs can enrol
     # faces.  Best-effort — a failure here is a warning, never a hard exit, since
     # face recognition is optional (manual click-to-track still works).
@@ -122,7 +178,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             log.info("  → ready: insightface buffalo_l")
 
-    return 0 if detector_ok else 1
+    return 0 if detector_ok and reid_ok else 1
 
 
 if __name__ == "__main__":
