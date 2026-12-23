@@ -23,6 +23,7 @@ This module is appearance-only; track lifecycle stays in
 from __future__ import annotations
 
 import logging
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -33,6 +34,27 @@ from numpy.typing import NDArray
 log = logging.getLogger(__name__)
 
 _WARNED_UNAVAILABLE = False
+
+
+_OSNET_FILENAME = "osnet_x0_25_msmt17.pt"
+
+
+def _bundled_osnet_path() -> Path:
+    """Resolve the OSNet checkpoint shipped inside the application bundle."""
+    candidates = [
+        Path(__file__).resolve().parents[2] / "models" / _OSNET_FILENAME,
+    ]
+    bundle_root = getattr(sys, "_MEIPASS", None)
+    if bundle_root:
+        candidates.insert(0, Path(bundle_root) / "autoptz" / "models" / _OSNET_FILENAME)
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    # Return the canonical package path even when absent so callers can report
+    # a precise missing asset instead of silently looking in the working folder.
+    return candidates[0]
+
+
 
 
 def _normalize(vec: NDArray[np.floating]) -> NDArray[np.float32]:
@@ -180,7 +202,20 @@ class BodyReID:
 
     def _try_init(self, weights: Path | None, device: str | None) -> None:
         global _WARNED_UNAVAILABLE
-        name = weights or Path("osnet_x0_25_msmt17.pt")
+        name = Path(weights) if weights is not None else _bundled_osnet_path()
+        if not name.is_file() and bool(getattr(sys, "frozen", False)):
+            self._backend = None
+            self._available = False
+            log.error(
+                "Bundled OSNet checkpoint is missing: %s. "
+                "Rebuild WITA CAM with the ReID model prefetch step.",
+                name,
+            )
+            return
+        # Source/dev runs may still use BoxMOT's normal cache/download behaviour;
+        # frozen Windows builds must always use the bundled local checkpoint.
+        if not name.is_file() and weights is None:
+            name = Path(_OSNET_FILENAME)
         device = device or _best_reid_device()
         # Try the resolved (GPU) device first; if it can't initialise (an op a
         # given backend doesn't support on mps, etc.) fall back to CPU before
