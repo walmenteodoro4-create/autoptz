@@ -63,6 +63,11 @@ if ($LASTEXITCODE -ne 0) {
     Write-Error "Model pre-fetch failed. Stopping the build to avoid producing an incomplete/offline-unusable WITA CAM package."
     exit 1
 }
+$DefaultDetector = "autoptz\\models\\yolo11n.onnx"
+if (-not (Test-Path $DefaultDetector) -or (Get-Item $DefaultDetector).Length -lt 262144) {
+    Write-Error "The required default detector YOLO11n was not prepared correctly. Stopping the build."
+    exit 1
+}
 $FacePack = "autoptz\models\insightface\models\buffalo_l"
 if (-not (Test-Path $FacePack) -or -not (Get-ChildItem $FacePack -Filter *.onnx -ErrorAction SilentlyContinue)) {
     Write-Warning "InsightFace buffalo_l pack was not prefetched into $FacePack; Windows face recognition will warn until the pack is installed."
