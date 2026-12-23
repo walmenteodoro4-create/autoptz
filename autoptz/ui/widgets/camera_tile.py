@@ -158,7 +158,7 @@ class CameraTile(QWidget):
         self._pred_smooth: dict[int, tuple[float, float]] = {}  # smoothed vel /s
         self._pred_prev: dict[int, tuple[float, float, float, int]] = {}  # ax, ay, ts, seq
         self._pred_hits: dict[int, int] = {}  # consecutive frames of real motion
-        self._target_choices: list[tuple[str, str]] = [("Anyone", "")]
+        self._target_choices: list[tuple[str, str]] = [("Qualquer pessoa", "")]
         self._hover = False
         # Repaint throttling: the timer ticks at the stream rate but we only need to
         # repaint when a new frame arrived or a visible state changed — repainting an
@@ -209,29 +209,29 @@ class CameraTile(QWidget):
         row.setSpacing(6)
         row.addStretch(1)
 
-        self._target_btn = QPushButton("Track: Anyone ▾", self._overlay)
+        self._target_btn = QPushButton("Alvo: qualquer pessoa ▾", self._overlay)
         self._target_btn.setObjectName("tileTargetBtn")
-        self._target_btn.setToolTip("Choose a registered person as the target.")
+        self._target_btn.setToolTip("Escolha uma pessoa cadastrada como alvo.")
         self._target_btn.setMinimumWidth(T.fs(120))
         self._target_btn.setMaximumWidth(T.fs(230))
         self._target_btn.clicked.connect(self._show_target_menu)
         row.addWidget(self._target_btn, 0)
 
-        self._follow_btn = QPushButton("Track", self._overlay)
+        self._follow_btn = QPushButton("Rastrear", self._overlay)
         self._follow_btn.setObjectName("tileFollowBtn")
-        self._follow_btn.setToolTip("Start following the selected target.")
+        self._follow_btn.setToolTip("Começar a seguir a pessoa selecionada.")
         self._follow_btn.clicked.connect(self._on_follow_clicked)
         row.addWidget(self._follow_btn)
 
-        self._stop_btn = QPushButton("Stop", self._overlay)
+        self._stop_btn = QPushButton("Parar", self._overlay)
         self._stop_btn.setObjectName("tileStopBtn")
-        self._stop_btn.setToolTip("Pause tracking but keep the target selected.")
+        self._stop_btn.setToolTip("Pausar o rastreamento sem remover a pessoa selecionada.")
         self._stop_btn.clicked.connect(self._on_stop_clicked)
         row.addWidget(self._stop_btn)
 
-        self._clear_btn = QPushButton("Clear", self._overlay)
+        self._clear_btn = QPushButton("Limpar", self._overlay)
         self._clear_btn.setObjectName("tileClearBtn")
-        self._clear_btn.setToolTip("Stop tracking and clear the selected target.")
+        self._clear_btn.setToolTip("Parar o rastreamento e remover a pessoa selecionada.")
         self._clear_btn.clicked.connect(self._on_clear_clicked)
         row.addWidget(self._clear_btn)
 
@@ -303,7 +303,7 @@ class CameraTile(QWidget):
             cur = ""
         self._target_choices = [("Anyone", "")]
         for pdict in people:
-            self._target_choices.append((pdict.get("name") or "(unnamed)", pdict.get("id") or ""))
+            self._target_choices.append((pdict.get("name") or "(sem identificação)", pdict.get("id") or ""))
         self._update_target_button(cur)
 
     def _update_target_button(self, current_id: str = "") -> None:
@@ -344,7 +344,7 @@ class CameraTile(QWidget):
         return self._hover or self._selected or _tracking_enabled(rec)
 
     def _follow_label(self, *, short: bool = False) -> str:
-        return "Track"
+        return "Rastrear"
 
     def _has_target(self, rec: Any | None = None) -> bool:
         rec = rec if rec is not None else self._record()
@@ -1349,9 +1349,9 @@ class CameraTile(QWidget):
             img.setMinimumSize(T.fs(260), T.fs(170))
             img.setPixmap(preview)
             lay.addWidget(img)
-        lay.addWidget(QLabel("Assign this tracked person to:"))
+        lay.addWidget(QLabel("Atribuir esta pessoa rastreada a:"))
         combo = QComboBox(dlg)
-        combo.addItem("➕  New person…", "")
+        combo.addItem("➕  Nova pessoa…", "")
         try:
             for pdict in self._client.registeredIdentities() or []:
                 combo.addItem(pdict.get("name") or "(unnamed)", pdict.get("id") or "")
