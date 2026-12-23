@@ -2545,8 +2545,12 @@ class CameraWorker:
         """
         if self._target_track_id is None or frame is None or not self._feature("tracking"):
             return
-        if self._target_lock.status == "ambiguous":
-            return
+        # An ambiguous target must remain held by the safety layer, but that
+        # must not disable appearance-based recovery when its track has vanished.
+        # If the old track is still present, do NOT learn from its untrusted box;
+        # if it is absent, ReID may search for the original person using the last
+        # trusted appearance template and the strict recovery gates below.
+        ambiguous = self._target_lock.status == "ambiguous"
         reid = self._ensure_reid()
         if reid is None or not getattr(reid, "available", False):
             return
@@ -2557,11 +2561,13 @@ class CameraWorker:
         visible_tracks = [t for t in tracks if not getattr(t, "lost", False)]
         present = {t.track_id: t for t in visible_tracks}
         if self._target_track_id in present:
-            # Target visible → refresh (or seed) its appearance template.
-            tgt = present[self._target_track_id]
-            emb = reid.embed([_xyxy(tgt.bbox)], frame)
-            if emb.size:
-                reid.update_target(emb[0])
+            # Target visible → refresh (or seed) its appearance template only
+            # when the target-lock layer trusts this observation.
+            if not ambiguous:
+                tgt = present[self._target_track_id]
+                emb = reid.embed([_xyxy(tgt.bbox)], frame)
+                if emb.size:
+                    reid.update_target(emb[0])
             return
 
         # Target lost → recover onto the best-matching present track.
