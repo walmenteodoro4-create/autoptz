@@ -34,6 +34,8 @@ Write-Host "    venv: $Venv"
 if (-not (Test-Path $Py)) {
     Write-Host "==> Creating venv at $Venv"
     py -3.12 -m venv $Venv
+    if ($LASTEXITCODE -ne 0) { throw "Python 3.12 virtual environment creation failed." }
+    if (-not (Test-Path $Py)) { throw "Python 3.12 was not found. Install Python 3.12 and retry." }
 }
 
 # -- 2. dependencies ----------------------------------------------------------
