@@ -8,8 +8,6 @@ CPU where possible.
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import autoptz.engine.pipeline.reid as reid_module
 from autoptz.engine.pipeline.reid import BodyReID, _best_reid_device, _pick_device
 
