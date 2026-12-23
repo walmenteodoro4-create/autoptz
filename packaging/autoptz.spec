@@ -1,13 +1,13 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller spec for AutoPTZ — builds a native macOS .app and a Windows exe.
+"""PyInstaller spec for WITA CAM — builds a native macOS .app and a Windows exe.
 
 Build (from the repo root, with PyInstaller installed in the venv):
 
     pyinstaller packaging/autoptz.spec --noconfirm
 
 Outputs:
-    macOS    -> dist/AutoPTZ.app   (proper bundle; menu reads "AutoPTZ")
-    Windows  -> dist/AutoPTZ/AutoPTZ.exe  (onedir; flip ONEFILE=1 for onefile)
+    macOS    -> dist/WITA CAM.app   (proper bundle; menu reads "AutoPTZ")
+    Windows  -> dist/WITA CAM/WITA CAM.exe  (onedir; flip ONEFILE=1 for onefile)
 
 The entry point is autoptz/__main__.py so the frozen app behaves exactly like
 `python -m autoptz` (it calls multiprocessing.freeze_support() — REQUIRED so the
@@ -28,7 +28,7 @@ What gets bundled
 Notes
 -----
 * macOS: the BUNDLE step writes packaging/Info.plist into
-  AutoPTZ.app/Contents/Info.plist.  CFBundleName=AutoPTZ there is the real fix
+  WITA CAM.app/Contents/Info.plist.  CFBundleName=WITA CAM there is the real fix
   for the app menu showing "Python".
 * NDI: cyndilib is collected when installed in the build venv. If you need to
   add an external NDI runtime DLL/dylib/so, drop it next to this spec (or point
@@ -67,7 +67,7 @@ IS_WINDOWS = sys.platform == "win32"
 # Toggle a single-file Windows exe with:  ONEFILE=1 pyinstaller packaging/autoptz.spec
 ONEFILE = os.environ.get("ONEFILE", "0") == "1"
 
-APP_NAME = "AutoPTZ"
+APP_NAME = "WITA CAM"
 ENTRY = str(PKG_DIR / "__main__.py")
 
 # Optional icons (provide your own; build still works without them).
