@@ -46,7 +46,7 @@ if (-not $SkipInstall) {
         if ($env:ACCELERATOR) { $Accelerator = $env:ACCELERATOR } else { $Accelerator = "directml" }
     }
     Write-Host "==> Installing dependencies (accelerator=$Accelerator)"
-    & $Py tools\install.py --upgrade-pip --packaging --editable --accelerator $Accelerator
+    # Include BoT-SORT + OSNet ReID: the torch-free default only has IoU tracking\n    # and cannot reliably preserve a selected person through crossings/occlusions.\n    & $Py tools\install.py --upgrade-pip --packaging --editable --with-tracking --accelerator $Accelerator
     if ($LASTEXITCODE -ne 0) { throw "Dependency installation failed (exit code $LASTEXITCODE)." }
 } else {
     Write-Host "==> -SkipInstall - using existing venv as-is"
