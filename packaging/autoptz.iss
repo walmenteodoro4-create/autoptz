@@ -2,7 +2,7 @@
 ;
 ; Build the onedir bundle first (packaging\build_windows.ps1), then compile:
 ;   iscc /DMyAppVersion=2.0.0 packaging\autoptz.iss
-; Produces dist\WITA CAM-<version>-windows-x64-setup.exe with Start-menu /
+; Produces dist\WITA-CAM-<version>-windows-x64-setup.exe with Start-menu /
 ; optional desktop shortcuts and an uninstaller.
 
 #define MyAppName "WITA CAM"
