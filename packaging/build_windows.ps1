@@ -57,7 +57,8 @@ if (-not $SkipInstall) {
 Write-Host "==> Pre-fetching models into autoptz\models (bundled, zero-setup)"
 & $Py -m tools.fetch_models --cache-dir autoptz\models
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "!! model pre-fetch failed; the app will download them on first run"
+    Write-Error "Model pre-fetch failed. Stopping the build to avoid producing an incomplete/offline-unusable WITA CAM package."
+    exit 1
 }
 $FacePack = "autoptz\models\insightface\models\buffalo_l"
 if (-not (Test-Path $FacePack) -or -not (Get-ChildItem $FacePack -Filter *.onnx -ErrorAction SilentlyContinue)) {
