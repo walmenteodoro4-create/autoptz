@@ -206,3 +206,84 @@ class TestTargetBoxEvidence:
         assert w._target_lock.status == "locked"
         assert w._target_lock.trusted_bbox is not None
         assert w._target_lock.trusted_bbox.x1 == 505
+
+
+class TestReidRecoveryDuringAmbiguousHold:
+    def test_lost_target_can_be_recovered_by_appearance_while_ambiguous(self):
+        from types import SimpleNamespace
+
+        w = _worker()
+        w._target_track_id = 1
+        w._target_lock.status = "ambiguous"
+        w._target_identity_id = None
+        w._last_reid_t = 0.0
+        w._effective_reid_interval = lambda: 0.25
+
+        class FakeReID:
+            available = True
+            locked = True
+
+            def __init__(self):
+                self.updated = 0
+
+            def embed(self, boxes, frame):
+                return np.asarray([[1.0, 0.0]], dtype=np.float32)
+
+            def recover(self, candidates, *, threshold=None, update=True):
+                if update:
+                    self.updated += 1
+                return SimpleNamespace(
+                    matched=True,
+                    best_score=0.93,
+                    best_index=0,
+                    scores=[0.93],
+                )
+
+        reid = FakeReID()
+        w._ensure_reid = lambda: reid
+        committed = []
+        w._commit_target_track = lambda track_id, **kwargs: committed.append(track_id)
+
+        candidate = _track(2, BBox(x1=300, y1=80, x2=430, y2=370))
+        frame = np.zeros((480, 640, 3), dtype=np.uint8)
+
+        # Stable mode requires three consistent appearances before rebinding.
+        for now in (10.0, 10.3, 10.6):
+            w._maybe_reid_recover([candidate], frame, now)
+
+        assert committed == [2]
+        assert reid.updated == 1
+
+    def test_ambiguous_visible_target_does_not_refresh_untrusted_template(self):
+        w = _worker()
+        w._target_track_id = 1
+        w._target_lock.status = "ambiguous"
+        w._last_reid_t = 0.0
+        w._effective_reid_interval = lambda: 0.25
+
+        class FakeReID:
+            available = True
+            locked = True
+
+            def __init__(self):
+                self.embedded = 0
+                self.updated = 0
+
+            def embed(self, boxes, frame):
+                self.embedded += 1
+                return np.asarray([[1.0, 0.0]], dtype=np.float32)
+
+            def update_target(self, embedding):
+                self.updated += 1
+
+        reid = FakeReID()
+        w._ensure_reid = lambda: reid
+        target = _track(1, BBox(x1=300, y1=80, x2=430, y2=370))
+        w._maybe_reid_recover(
+            [target],
+            np.zeros((480, 640, 3), dtype=np.uint8),
+            10.0,
+        )
+
+        assert reid.embedded == 0
+        assert reid.updated == 0
