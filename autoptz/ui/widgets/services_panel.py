@@ -48,30 +48,30 @@ _FEATURE_TOGGLES = (
     (
         "detection",
         "Detecção de pessoas",
-        "Disable person detection. Your choice persists and the detector model is "
-        "skipped at startup (no CPU/RAM) until you re-enable it.",
+        "Desativa a detecção de pessoas. Sua escolha é salva e o modelo detector é "
+        "ignorado na inicialização (sem uso de CPU/RAM) até ser reativado.",
     ),
     (
         "tracking",
         "Rastreamento",
-        "Disable track association / PTZ follow. Persists across launches.",
+        "Desativa a associação de rastreamento e o acompanhamento PTZ. A escolha é mantida entre inicializações.",
     ),
     (
         "face_recognition",
         "Reconhecimento facial",
-        "Disable face matching. Persists; the face model is skipped at startup while off.",
+        "Desativa a identificação facial. A escolha é mantida; o modelo facial não é carregado enquanto estiver desligado.",
     ),
     (
         "pose",
         "Pose corporal",
-        "Disable pose keypoints. Persists; the pose model is skipped at startup while off.",
+        "Desativa os pontos-chave de pose. A escolha é mantida; o modelo de pose não é carregado enquanto estiver desligado.",
     ),
     (
         "reid",
         "ReID (rastreamento estável)",
-        "Master switch for appearance ReID. A camera only uses it when this is on "
-        "AND its tracking Mode is “Stable”. Turn it off to disable Stable mode "
-        "everywhere. Persists across launches.",
+        "Controle principal da reidentificação visual (ReID). A câmera só a utiliza quando esta opção está ativa "
+        "E o modo de rastreamento estiver em “Estável”. Desative para impedir o uso do modo Estável "
+        "em todas as câmeras. A escolha é mantida entre inicializações.",
     ),
 )
 
@@ -152,8 +152,8 @@ class ServicesPanel(QWidget):
         head.addWidget(title)
         head.addWidget(
             HelpBadge(
-                "Live state of each engine service. Use Start / Stop / Restart to "
-                "control the tracking engine."
+                "Estado em tempo real de cada serviço. Use Iniciar / Parar / Reiniciar para "
+                "controlar o sistema de rastreamento."
             )
         )
         head.addStretch(1)
@@ -181,14 +181,14 @@ class ServicesPanel(QWidget):
         mod_head.addWidget(section_label("Módulos"))
         mod_head.addStretch(1)
         self._enable_all = QPushButton("Ativar todos")
-        self._enable_all.setToolTip("Re-enable every module (clears your disabled choices).")
+        self._enable_all.setToolTip("Reativar todos os módulos (remove as desativações escolhidas).")
         self._enable_all.setMinimumHeight(22)
         self._enable_all.clicked.connect(lambda: _safe(self._client.resetFeatureOverrides, None))
         mod_head.addWidget(self._enable_all)
         root.addLayout(mod_head)
         self._hint = QLabel(
-            "Your choices persist across launches. A disabled module is skipped at "
-            "startup, so it uses no CPU or memory until you turn it back on."
+            "Suas escolhas são mantidas entre inicializações. Um módulo desativado é ignorado "
+            "ao iniciar e não consome CPU ou memória até ser reativado."
         )
         self._hint.setWordWrap(True)
         root.addWidget(self._hint)
@@ -226,8 +226,8 @@ class ServicesPanel(QWidget):
         model_row.setSpacing(6)
         self._manage_models = QPushButton("Gerenciar modelos...")
         self._manage_models.setToolTip(
-            "Open the model setup window: pick the detector tier, see cache status, "
-            "and download or remove the detector/pose models AutoPTZ manages."
+            "Abrir a configuração de modelos: escolher o nível do detector, consultar o cache "
+            "e baixar ou remover os modelos de detecção e pose gerenciados pelo sistema."
         )
         self._manage_models.clicked.connect(self._open_model_manager)
         model_row.addWidget(self._manage_models)
