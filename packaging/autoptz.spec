@@ -6,7 +6,8 @@ Build (from the repo root, with PyInstaller installed in the venv):
     pyinstaller packaging/autoptz.spec --noconfirm
 
 Outputs:
-    macOS    -> dist/WITA CAM.app   (proper bundle; menu reads "WITA CAM")
+    macOS    -> dist/AutoPTZ.app   (existing macOS bundle name)
+    Windows  -> dist/WITA CAM/WITA CAM.exe  (WITA CAM branded onedir bundle)
     Windows  -> dist/WITA CAM/WITA CAM.exe  (onedir; flip ONEFILE=1 for onefile)
 
 The entry point is autoptz/__main__.py so the frozen app behaves exactly like
@@ -28,7 +29,7 @@ What gets bundled
 Notes
 -----
 * macOS: the BUNDLE step writes packaging/Info.plist into
-  WITA CAM.app/Contents/Info.plist.  CFBundleName=WITA CAM there is the real fix
+  AutoPTZ.app/Contents/Info.plist.  CFBundleName is set there for macOS
   for the app menu showing "Python".
 * NDI: cyndilib is collected when installed in the build venv. If you need to
   add an external NDI runtime DLL/dylib/so, drop it next to this spec (or point
@@ -67,7 +68,7 @@ IS_WINDOWS = sys.platform == "win32"
 # Toggle a single-file Windows exe with:  ONEFILE=1 pyinstaller packaging/autoptz.spec
 ONEFILE = os.environ.get("ONEFILE", "0") == "1"
 
-APP_NAME = "WITA CAM"
+APP_NAME = "WITA CAM" if IS_WINDOWS else "AutoPTZ"
 ENTRY = str(PKG_DIR / "__main__.py")
 
 # Optional icons (provide your own; build still works without them).
@@ -309,6 +310,6 @@ if IS_MACOS and not ONEFILE:
         bundle_identifier=info_plist.get("CFBundleIdentifier", "com.autoptz.app"),
         version=info_plist.get("CFBundleShortVersionString", "2.0.0"),
         # info_plist wins over PyInstaller's auto-generated keys — this is where
-        # CFBundleName=WITA CAM + NSCameraUsageDescription get baked in.
+        # CFBundleName + NSCameraUsageDescription get baked in.
         info_plist=info_plist,
     )
