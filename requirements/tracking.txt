@@ -25,6 +25,9 @@
 # constraints change.
 boxmot==19.0.0
 
+# Explicit downloader used by tools.fetch_models to vendor the OSNet checkpoint.
+gdown>=5.2,<6
+
 # torch comes in transitively via boxmot, but pin it explicitly by platform so
 # the extra resolves on x86_64 macOS: the last Intel-mac torch wheel is 2.2.2
 # (which needs numpy<2, see the numpy split in base.txt). Every other platform
