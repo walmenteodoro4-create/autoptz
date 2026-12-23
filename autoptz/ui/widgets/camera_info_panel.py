@@ -66,7 +66,7 @@ class CameraInfoPanel(QWidget):
         self._col.setSpacing(6)
         scroll.setWidget(body)
 
-        self._empty = QLabel("Select a camera to view its info")
+        self._empty = QLabel("Selecione uma câmera para visualizar suas informações")
         self._empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._col.addWidget(self._empty)
 
@@ -208,6 +208,36 @@ class CameraInfoPanel(QWidget):
         ("Engine", ["Inference EP"]),
     ]
 
+    # Portuguese display labels. Internal keys remain unchanged because telemetry
+    # updates address rows by their stable identifiers.
+    _GROUP_LABELS = {
+        "Tracking": "Rastreamento", "Identity": "Identificação", "Stream": "Transmissão",
+        "Runtime": "Execução", "Models": "Modelos", "Services": "Serviços",
+        "Performance": "Desempenho", "PTZ": "PTZ", "Engine": "Sistema",
+    }
+    _FIELD_LABELS = {
+        "Following": "Acompanhando", "Match": "Correspondência", "Lock": "Bloqueio",
+        "People in view": "Pessoas no enquadramento", "Display name": "Nome exibido",
+        "Source": "Origem", "Address": "Endereço", "Resolution": "Resolução",
+        "Live fps": "FPS ao vivo", "Health": "Estado", "Dropped frames": "Quadros perdidos",
+        "Est. source drops": "Perdas estimadas na origem", "Delivered / source": "Recebidos / origem",
+        "Duplicate / stale": "Duplicados / desatualizados", "NDI recv drops": "Perdas na recepção NDI",
+        "NDI connections": "Conexões NDI", "NDI queue depth": "Fila NDI", "NDI format": "Formato NDI",
+        "NDI buffer": "Buffer NDI", "NDI conversion": "Conversão NDI", "NDI copy": "Cópia NDI",
+        "Target fps": "FPS desejados", "Frame budget": "Orçamento por quadro",
+        "Runtime load": "Carga de execução", "Setting cost": "Custo da configuração",
+        "Quality floor": "Qualidade mínima", "Quality active": "Qualidade ativa",
+        "Quality reason": "Motivo da qualidade", "Detector model": "Modelo detector",
+        "Detector tier": "Nível do detector", "Model switch": "Troca de modelo",
+        "Tracker backend": "Mecanismo de rastreamento", "Tracker switch": "Troca do rastreador",
+        "Detector service": "Serviço de detecção", "Tracker service": "Serviço de rastreamento",
+        "ReID": "Reidentificação visual", "Face": "Rosto", "Pose": "Pose corporal",
+        "Framing": "Enquadramento", "Ingest": "Captura", "Detector stage": "Etapa de detecção",
+        "Tracker stage": "Etapa de rastreamento", "Face stage": "Etapa facial",
+        "Pose stage": "Etapa de pose", "Latency": "Latência", "End-to-end latency": "Latência total",
+        "Backend": "Protocolo", "Inference EP": "Acelerador de inferência",
+    }
+
     # Plain-English help for each group, shown via a "?" badge on its header so
     # the live numbers are self-explanatory.
     _GROUP_HELP: dict[str, str] = {
@@ -243,7 +273,7 @@ class CameraInfoPanel(QWidget):
             head = QHBoxLayout()
             head.setContentsMargins(0, 0, 0, 0)
             head.setSpacing(6)
-            head.addWidget(section_label(title))
+            head.addWidget(section_label(self._GROUP_LABELS.get(title, title)))
             tip = self._GROUP_HELP.get(title)
             if tip:
                 head.addWidget(HelpBadge(tip))
@@ -255,7 +285,7 @@ class CameraInfoPanel(QWidget):
             form.setVerticalSpacing(4)
             form.setLabelAlignment(Qt.AlignmentFlag.AlignLeft)
             for key in keys:
-                k = QLabel(key)
+                k = QLabel(self._FIELD_LABELS.get(key, key))
                 self._keys.append(k)
                 self._key_labels[key] = k
                 v = QLabel("—")
