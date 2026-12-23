@@ -98,7 +98,7 @@ Write-Host "==> Built $Out"
 
 # -- 6. (optional) Inno Setup installer ---------------------------------------
 # MakeInstaller (or $env:MAKE_INSTALLER=1) compiles the onedir bundle into
-# dist\WITA CAM-<version>-windows-x64-setup.exe when iscc.exe (Inno Setup 6) is on
+# dist\WITA-CAM-<version>-windows-x64-setup.exe when iscc.exe (Inno Setup 6) is on
 # PATH. The release workflow installs Inno Setup and sets this. Skipped for
 # -OneFile (the installer packages the onedir tree).
 $MakeInstaller = $env:MAKE_INSTALLER -eq "1"
@@ -126,8 +126,8 @@ if (-not $OneFile -and $MakeInstaller) {
 
  1) Sign the exe (and, for onedir, the folder) with a timestamp:
       signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 ^
-        /a dist\WITA CAM\WITA CAM.exe
-      signtool verify /pa /v dist\WITA CAM\WITA CAM.exe
+        /a "dist\WITA CAM\WITA CAM.exe"
+      signtool verify /pa /v "dist\WITA CAM\WITA CAM.exe"
 
  2) (Optional) Build an installer with Inno Setup or WiX, then sign the
     installer the same way.
