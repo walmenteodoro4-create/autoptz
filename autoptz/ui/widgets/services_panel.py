@@ -1,6 +1,6 @@
 """ServicesPanel — engine services + status, with enabled-aware controls.
 
-Header reads "Services and Status" (no ``&`` mnemonic, so no apparent double
+Header reads "Serviços e status" (no ``&`` mnemonic, so no apparent double
 space).  Start is disabled while running; Stop/Restart while stopped.  Rows come
 from ``serviceStatus()``.
 """
@@ -36,10 +36,10 @@ log = logging.getLogger(__name__)
 
 _STATE_LABEL = {
     "ok": "OK",
-    "running": "RUNNING",
-    "warn": "FALLBACK",
-    "stopped": "STOPPED",
-    "off": "OFF",
+    "running": "EM EXECUÇÃO",
+    "warn": "ALTERNATIVO",
+    "stopped": "PARADO",
+    "off": "DESATIVADO",
 }
 
 # Persisted ML-subsystem switches: (feature key, label, help text). The keys match
@@ -47,28 +47,28 @@ _STATE_LABEL = {
 _FEATURE_TOGGLES = (
     (
         "detection",
-        "Person detection",
+        "Detecção de pessoas",
         "Disable person detection. Your choice persists and the detector model is "
         "skipped at startup (no CPU/RAM) until you re-enable it.",
     ),
     (
         "tracking",
-        "Tracking",
+        "Rastreamento",
         "Disable track association / PTZ follow. Persists across launches.",
     ),
     (
         "face_recognition",
-        "Face recognition",
+        "Reconhecimento facial",
         "Disable face matching. Persists; the face model is skipped at startup while off.",
     ),
     (
         "pose",
-        "Pose",
+        "Pose corporal",
         "Disable pose keypoints. Persists; the pose model is skipped at startup while off.",
     ),
     (
         "reid",
-        "ReID (stable tracking)",
+        "ReID (rastreamento estável)",
         "Master switch for appearance ReID. A camera only uses it when this is on "
         "AND its tracking Mode is “Stable”. Turn it off to disable Stable mode "
         "everywhere. Persists across launches.",
@@ -161,11 +161,11 @@ class ServicesPanel(QWidget):
 
         controls = QHBoxLayout()
         controls.setSpacing(6)
-        self._start = QPushButton("Start")
+        self._start = QPushButton("Iniciar")
         self._start.clicked.connect(client.userStartEngine)
-        self._stop = QPushButton("Stop")
+        self._stop = QPushButton("Parar")
         self._stop.clicked.connect(client.userStopEngine)
-        self._restart = QPushButton("Restart")
+        self._restart = QPushButton("Reiniciar")
         self._restart.clicked.connect(client.restartEngine)
         for b in (self._start, self._stop, self._restart):
             # min-height (not fixed) so vertical padding/descenders aren't clipped.
@@ -178,9 +178,9 @@ class ServicesPanel(QWidget):
         root.addWidget(hline())
         mod_head = QHBoxLayout()
         mod_head.setSpacing(6)
-        mod_head.addWidget(section_label("Modules"))
+        mod_head.addWidget(section_label("Módulos"))
         mod_head.addStretch(1)
-        self._enable_all = QPushButton("Enable all")
+        self._enable_all = QPushButton("Ativar todos")
         self._enable_all.setToolTip("Re-enable every module (clears your disabled choices).")
         self._enable_all.setMinimumHeight(22)
         self._enable_all.clicked.connect(lambda: _safe(self._client.resetFeatureOverrides, None))
@@ -214,7 +214,7 @@ class ServicesPanel(QWidget):
 
         # ── models (compact summary; full controls live in Manage Models) ────────
         root.addWidget(hline())
-        root.addWidget(section_label("Models"))
+        root.addWidget(section_label("Modelos"))
         self._tier_label = QLabel()
         self._tier_label.setWordWrap(True)
         root.addWidget(self._tier_label)
@@ -224,7 +224,7 @@ class ServicesPanel(QWidget):
         root.addWidget(self._model_summary)
         model_row = QHBoxLayout()
         model_row.setSpacing(6)
-        self._manage_models = QPushButton("Manage Models...")
+        self._manage_models = QPushButton("Gerenciar modelos...")
         self._manage_models.setToolTip(
             "Open the model setup window: pick the detector tier, see cache status, "
             "and download or remove the detector/pose models AutoPTZ manages."
