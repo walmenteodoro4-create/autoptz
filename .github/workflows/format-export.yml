@@ -5,7 +5,7 @@ on:
     branches: ["wita-cam/development"]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   format:
@@ -43,6 +43,24 @@ jobs:
             mkdir -p "formatted/$(dirname "$f")"
             cp "$f" "formatted/$f"
           done
+      - name: Commit formatted source files to development branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            autoptz/engine/pipeline/reid.py \
+            autoptz/ui/widgets/camera_info_panel.py \
+            autoptz/ui/widgets/camera_tile.py \
+            autoptz/ui/widgets/dialogs/register_person.py \
+            autoptz/ui/widgets/main_window.py \
+            autoptz/ui/widgets/people_panel.py \
+            autoptz/ui/widgets/services_panel.py \
+            autoptz/ui/widgets/status_bar.py \
+            tests/test_reid_device.py
+          if ! git diff --cached --quiet; then
+            git commit -m "style: apply Ruff formatting"
+            git push
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: wita-cam-ruff-formatted
