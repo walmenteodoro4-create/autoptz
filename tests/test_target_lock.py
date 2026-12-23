@@ -82,6 +82,7 @@ def _track(track_id: int, bbox: BBox, *, confidence: float = 0.9) -> TrackInfo:
     return TrackInfo(track_id=track_id, bbox=bbox, confidence=confidence)
 
 
+class TestTargetCrossingLock:
     def test_repeated_bbox_jump_stays_held_while_another_person_overlaps(self):
         w = _worker()
         w._target_track_id = 1
