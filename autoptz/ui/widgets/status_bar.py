@@ -46,14 +46,14 @@ class StatusBar(QWidget):
         # Passive engine-state indicator (running/stopped + execution provider).
         # Start/Stop lives in the Engine menu, so there's no button here.
         self._engine_dot = QLabel("●")
-        self._engine_label = QLabel("Engine stopped")
+        self._engine_label = QLabel("Sistema parado")
         row.addWidget(self._engine_dot)
         row.addWidget(self._engine_label)
 
         if cameras_popup is not None:
             row.addWidget(self._make_sep())
-            cam_btn = QPushButton("＋ Camera  ▾")
-            cam_btn.setToolTip("Add a camera, or enable/disable discovered ones.")
+            cam_btn = QPushButton("＋ Câmera  ▾")
+            cam_btn.setToolTip("Adicionar uma câmera ou ativar/desativar câmeras encontradas.")
             # Pass the button so the menu anchors under it (and stays put on Rescan).
             cam_btn.clicked.connect(lambda: cameras_popup(cam_btn))
             row.addWidget(cam_btn)
@@ -75,14 +75,14 @@ class StatusBar(QWidget):
         if left_toggle is not None:
             self._left_btn = QPushButton("◧")
             self._left_btn.setCheckable(True)
-            self._left_btn.setToolTip("Show or hide the left Properties panel.")
+            self._left_btn.setToolTip("Mostrar ou ocultar o painel de configurações.")
             self._left_btn.toggled.connect(left_toggle)
             row.addWidget(self._left_btn)
         if right_toggle is not None:
             self._right_btn = QPushButton("◨")
             self._right_btn.setCheckable(True)
             self._right_btn.setToolTip(
-                "Show or hide the right Camera Info / People / Services panel."
+                "Mostrar ou ocultar o painel de informações, pessoas e serviços."
             )
             self._right_btn.toggled.connect(right_toggle)
             row.addWidget(self._right_btn)
@@ -90,9 +90,9 @@ class StatusBar(QWidget):
         self._logs_btn: QPushButton | None = None
         if logs_toggle is not None:
             row.addWidget(self._make_sep())
-            self._logs_btn = QPushButton("Logs  ▾")
+            self._logs_btn = QPushButton("Registros  ▾")
             self._logs_btn.setCheckable(True)
-            self._logs_btn.setToolTip("Show or hide the log console.")
+            self._logs_btn.setToolTip("Mostrar ou ocultar o console de registros.")
             self._logs_btn.toggled.connect(self._on_logs_toggled)
             row.addWidget(self._logs_btn)
 
@@ -131,7 +131,7 @@ class StatusBar(QWidget):
             was_blocked = self._logs_btn.blockSignals(True)
             self._logs_btn.setChecked(shown)
             self._logs_btn.blockSignals(was_blocked)
-            self._logs_btn.setText("Logs  ▴" if shown else "Logs  ▾")
+            self._logs_btn.setText("Registros  ▴" if shown else "Registros  ▾")
 
     def _on_logs_toggled(self, shown: bool) -> None:
         self.set_logs_visible(shown)
@@ -151,7 +151,7 @@ class StatusBar(QWidget):
         ep = (_safe(lambda: self._client.engineEp, "") or "").replace("ExecutionProvider", "")
         self._engine_dot.setStyleSheet(f"color: {T.TRACKING if running else T.CURRENT.muted};")
         self._engine_label.setText(
-            f"Engine running{('  ·  ' + ep) if ep else ''}" if running else "Engine stopped"
+            f"Sistema em execução{('  ·  ' + ep) if ep else ''}" if running else "Sistema parado"
         )
         self._refresh_metrics()
         self._refresh_summary()
@@ -166,10 +166,10 @@ class StatusBar(QWidget):
             self._summary.setText(f"{cams}")
             return
         label = {
-            "healthy": "Healthy",
-            "degraded": "Degraded",
-            "error": "Error",
-            "idle": "Idle",
+            "healthy": "Normal",
+            "degraded": "Degradado",
+            "error": "Erro",
+            "idle": "Ocioso",
         }.get(state, "Idle")
         self._summary.setText(
             f'{cams} · {avg:.0f} fps avg · <span style="color:{color}">●</span> {label}'
