@@ -86,9 +86,9 @@ _TRACKING_MODE_CHOICES = [
 # selected ("— Anyone —"). Overridden with the full, unelided identity name
 # whenever a specific person is selected — see _update_target_combo_tooltip.
 _TARGET_COMBO_HELP = (
-    "Lock tracking to a registered person — the camera follows them "
-    "whenever they're recognized. Choose “— Anyone —” to follow whoever "
-    "is detected."
+    "Vincula o rastreamento a uma pessoa cadastrada — a câmera a acompanha "
+    "sempre que ela for reconhecida. Escolha “— Qualquer pessoa —” para seguir quem "
+    "for detectado."
 )
 
 _TRACKER_HELP = {
@@ -536,7 +536,7 @@ class PropertiesPanel(QWidget):
         self._track_btn.setCheckable(True)
         self._track_btn.setMinimumHeight(T.fs(34))
         self._track_btn.setToolTip(
-            "Master on/off for detection-driven PTZ tracking on this camera."
+            "Liga ou desliga o rastreamento automático por detecção e o controle PTZ desta câmera."
         )
         self._track_btn.toggled.connect(self._on_track_toggled)
         tr.add_widget(self._track_btn)
@@ -574,9 +574,9 @@ class PropertiesPanel(QWidget):
             _with_chip(
                 self._target_combo,
                 HelpBadge(
-                    "Lock tracking to a registered person — the camera follows them "
-                    "whenever they're recognized. Choose “— Anyone —” to follow whoever "
-                    "is detected. Register people in the Identities panel."
+                    "Vincula o rastreamento a uma pessoa cadastrada — a câmera a acompanha "
+                    "sempre que ela for reconhecida. Escolha “— Qualquer pessoa —” para seguir quem "
+                    "for detectado. Cadastre pessoas no painel Pessoas."
                 ),
             ),
         )
@@ -584,9 +584,9 @@ class PropertiesPanel(QWidget):
         for value, caption in _TRACKING_MODE_CHOICES:
             self._tracking_mode.addItem(caption, value)
         self._tracking_mode.setToolTip(
-            "Stable holds the selected person through crossings using appearance "
-            "ReID (needs the ReID feature on in Services). Responsive follows the "
-            "freshest detection with no ReID hold and less delay."
+            "O modo Estável mantém a pessoa selecionada mesmo quando outras cruzam à frente, usando reidentificação visual "
+            "(ReID, que precisa estar ativada em Serviços). O modo Responsivo segue a "
+            "detecção mais recente, sem retenção por ReID e com menor atraso."
         )
         self._tracking_mode.currentIndexChanged.connect(self._schedule)
         self._tracking_mode.currentIndexChanged.connect(self._refresh_reid_gating)
@@ -595,9 +595,9 @@ class PropertiesPanel(QWidget):
             _with_chip(
                 self._tracking_mode,
                 HelpBadge(
-                    "Stable is best for crowded scenes and uses ReID for person-level "
-                    "recovery (toggle ReID in Services). Responsive is lower latency and "
-                    "better for solo scenes, but can switch bodies more easily."
+                    "Estável é indicado para ambientes cheios e usa ReID para recuperar a identidade "
+                    "(ative a ReID em Serviços). Responsivo tem menor latência e "
+                    "é mais indicado para cenas com uma pessoa, mas pode trocar de alvo com mais facilidade."
                 ),
             ),
         )
@@ -644,8 +644,8 @@ class PropertiesPanel(QWidget):
         self._ignore_arms = QCheckBox("Ignorar braços (mais estável)")
         self._ignore_arms.setToolTip(
             "On: the aim sits on the body (pose torso) and the zoom stays steady "
-            "when arms move — raising a hand won't yank or widen the shot. "
-            "Off: the shot widens to include outstretched arms."
+            "quando os braços se movem — levantar a mão não desloca nem amplia o enquadramento. "
+            "Desativado: o enquadramento se amplia para incluir os braços estendidos."
         )
         self._ignore_arms.toggled.connect(self._schedule)
         tf.addRow(
@@ -936,13 +936,13 @@ class PropertiesPanel(QWidget):
         self._home_btn.setObjectName("ptzActionBtn")
         self._home_btn.setMinimumHeight(T.fs(28))
         self._home_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self._home_btn.setToolTip("Recall the camera's home position.")
+        self._home_btn.setToolTip("Retornar a câmera à posição inicial.")
         self._home_btn.clicked.connect(self._ptz_home)
         self._menu_btn = QPushButton("☰  Menu")
         self._menu_btn.setObjectName("ptzActionBtn")
         self._menu_btn.setMinimumHeight(T.fs(28))
         self._menu_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self._menu_btn.setToolTip("Open the camera's on-screen menu (if supported).")
+        self._menu_btn.setToolTip("Abrir o menu da câmera na tela (se compatível).")
         self._menu_btn.clicked.connect(self._ptz_menu)
         actions.addWidget(self._home_btn, 1)
         actions.addWidget(self._menu_btn, 1)
@@ -1321,7 +1321,7 @@ class PropertiesPanel(QWidget):
         item = model.item(idx) if (idx >= 0 and hasattr(model, "item")) else None
         if item is not None:
             item.setEnabled(reid_on)
-            item.setToolTip("" if reid_on else "Enable ReID in Services to use Stable")
+            item.setToolTip("" if reid_on else "Ative a ReID em Serviços para usar o modo Estável")
             item.setData(QColor(T.CURRENT.text), Qt.ItemDataRole.ForegroundRole)
             item.setData(QColor(T.CURRENT.surface), Qt.ItemDataRole.BackgroundRole)
             if not reid_on:
