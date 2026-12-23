@@ -261,7 +261,7 @@ class MainWindow(QMainWindow):
         if self._log_model is not None:
             self._logs: QWidget = LogsPanel(self._client, self._log_model)
         else:
-            self._logs = QLabel("Logs unavailable")
+            self._logs = QLabel("Registros indisponíveis")
 
         specs = [
             ("properties", "Configurações", self._properties, Qt.DockWidgetArea.LeftDockWidgetArea),
@@ -567,11 +567,11 @@ class MainWindow(QMainWindow):
 
         view.addSeparator()
         zin = _action(self, "Zoom In", lambda: self._nudge_scale(1), "Ctrl+=")
-        zin.setToolTip("Make text and controls larger.")
+        zin.setToolTip("Aumentar o tamanho dos textos e controles.")
         zout = _action(self, "Zoom Out", lambda: self._nudge_scale(-1), "Ctrl+-")
-        zout.setToolTip("Make text and controls smaller.")
+        zout.setToolTip("Diminuir o tamanho dos textos e controles.")
         zreset = _action(self, "Reset Zoom", lambda: self._nudge_scale(0), "Ctrl+0")
-        zreset.setToolTip("Return to 100%.")
+        zreset.setToolTip("Voltar a 100%.")
         for act in (zin, zout, zreset):
             act.setEnabled(self._theme is not None)
             view.addAction(act)
@@ -621,7 +621,7 @@ class MainWindow(QMainWindow):
 
         # USB / built-in / Continuity cameras live in their own submenu so the
         # source kinds read clearly; check to add, uncheck to remove.
-        usb = menu.addMenu("USB Cameras")
+        usb = menu.addMenu("Câmeras USB")
         usb.setToolTipsVisible(True)
         devices = list(getattr(self, "_usb_devices_cache", []) or [])
         if not devices:
@@ -671,11 +671,11 @@ class MainWindow(QMainWindow):
             self._refresh_usb_async()
 
         menu.addSeparator()
-        ndi = menu.addMenu("NDI Sources")
+        ndi = menu.addMenu("Fontes NDI")
         ndi.setToolTipsVisible(True)
         if not _safe(lambda: self._client.ndiAvailable(), False):
             # Honest, persistent reason instead of a fleeting "none found" message.
-            unavail = ndi.addAction("NDI unavailable — install cyndilib")
+            unavail = ndi.addAction("NDI indisponível — instale cyndilib")
             unavail.setEnabled(False)
             unavail.setToolTip(
                 "NDI discovery needs the 'cyndilib' package. Install it, then reopen this menu."
@@ -1154,8 +1154,8 @@ class MainWindow(QMainWindow):
                 "AutoPTZ couldn't reach the update server, so it can't tell whether "
                 "you're on the latest version. Check your internet connection and try again."
             )
-            retry = box.addButton("Retry", QMessageBox.ButtonRole.AcceptRole)
-            box.addButton("Close", QMessageBox.ButtonRole.RejectRole)
+            retry = box.addButton("Tentar novamente", QMessageBox.ButtonRole.AcceptRole)
+            box.addButton("Fechar", QMessageBox.ButtonRole.RejectRole)
             box.exec()
             if box.clickedButton() is retry:
                 self._updates.check_now()
@@ -1178,8 +1178,8 @@ class MainWindow(QMainWindow):
         layouts = _safe(lambda: self._client.getSetting("dock_layouts", {}), {}) or {}
         if layouts:
             menu.addSeparator()
-            recall = menu.addMenu("Recall")
-            delete = menu.addMenu("Delete")
+            recall = menu.addMenu("Restaurar")
+            delete = menu.addMenu("Excluir")
             for name in sorted(layouts):
                 recall.addAction(_action(self, name, lambda n=name: self._recall_layout(n)))
                 delete.addAction(_action(self, name, lambda n=name: self._delete_layout(n)))
@@ -1187,7 +1187,7 @@ class MainWindow(QMainWindow):
     def _save_layout(self) -> None:
         from PySide6.QtWidgets import QInputDialog
 
-        name, ok = QInputDialog.getText(self, "Save Layout", "Layout name:")
+        name, ok = QInputDialog.getText(self, "Salvar layout", "Nome do layout:")
         if not ok or not name.strip():
             return
         layouts = dict(_safe(lambda: self._client.getSetting("dock_layouts", {}), {}) or {})
