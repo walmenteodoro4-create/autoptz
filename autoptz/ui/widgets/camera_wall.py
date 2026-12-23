@@ -71,7 +71,7 @@ class _EmptyCameraSlot(QWidget):
         self.setObjectName("emptyCameraSlot")
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._label = QLabel("+ Add camera", self)
+        self._label = QLabel("+ Adicionar câmera", self)
         self._label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
         self.restyle()
@@ -161,7 +161,7 @@ class CameraWall(QWidget):
         )
         self._insert_line.hide()
 
-        self._empty = QLabel("No cameras\n\nAdd a source from the Cameras menu.", content)
+        self._empty = QLabel("Nenhuma câmera\n\nAdicione uma fonte pelo menu Câmeras.", content)
         self._empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._empty.setStyleSheet(f"color: {T.CURRENT.subtext};")
         self._stack.addWidget(self._empty)
@@ -189,12 +189,12 @@ class CameraWall(QWidget):
         row.setContentsMargins(10, 6, 10, 6)
         row.setSpacing(8)
 
-        title = QLabel("Cameras")
+        title = QLabel("Câmeras")
         title.setStyleSheet("font-weight: 700;")
         row.addWidget(title)
         row.addStretch(1)
 
-        cols_lab = QLabel("Layout")
+        cols_lab = QLabel("Disposição")
         self._sub_labels.append(cols_lab)
         row.addWidget(cols_lab)
         self._cols_combo = QComboBox()
