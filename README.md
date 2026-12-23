@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="autoptz/assets/AutoPTZLogo.png" alt="AutoPTZ" width="140" />
+<img src="autoptz/assets/AutoPTZLogo.png" alt="WITA CAM — projeto derivado do AutoPTZ" width="140" />
 
-# AutoPTZ
+# WITA CAM
 
-**AI-driven PTZ camera tracking — detect people, lock onto a target, and move the camera to follow them automatically.**
+**Cameraman virtual para câmeras PTZ — selecione o pregador e deixe o sistema acompanhar sua movimentação automaticamente, com processamento local.**
 
 [Installation](docs/installation.md) · [Configuration](docs/configuration.md) · [Performance](docs/performance.md) · [Building](docs/building.md) · [Architecture](docs/architecture.md) · [Troubleshooting](docs/troubleshooting.md)
 
@@ -12,34 +12,34 @@
 
 ---
 
-AutoPTZ is a cross-platform desktop app (native Qt Widgets / PySide6) that runs
-a real-time vision pipeline per camera — **detect → track → re-identify → pose →
-aim → drive PTZ** — and sends smooth pan/tilt/zoom commands so a PTZ camera keeps
-the chosen person framed. It is built for live production: multi-camera, stable
-target identity across occlusions, and graceful degradation when a model or
-device is missing (it always keeps live preview).
+WITA CAM é um aplicativo desktop multiplataforma, derivado do projeto open-source AutoPTZ (Qt Widgets / PySide6), que executa
+um pipeline de visão computacional em tempo real por câmera — **detectar → rastrear → reidentificar → estimar pose →
+enquadrar → controlar PTZ** — e envia comandos suaves de pan/tilt/zoom para manter a câmera
+enquadrada na pessoa selecionada. O objetivo é oferecer operação ao vivo com múltiplas câmeras, identidade persistente
+mesmo durante oclusões e funcionamento degradado quando um modelo ou
+dispositivo estiver indisponível (mantendo a pré-visualização sempre que possível).
 
-## Highlights
+## Recursos principais
 
-- **Multi-camera** — each camera runs its own worker; identities stay stable per
-  camera with no cross-camera state bugs.
-- **Identity-gated tracking** — click a person to target them; optional face
-  recognition + appearance ReID re-bind the right person after occlusions.
-- **Smooth PTZ control** — motion prediction, one-euro smoothing, PD + velocity
-  feed-forward, an internal framing quiet zone, fixed zoom by default, and
-  hold-on-loss behavior.
-- **Runs anywhere, fast** — ONNX Runtime picks the best accelerator per platform
-  (Apple CoreML, NVIDIA TensorRT/CUDA, Windows DirectML, Intel OpenVINO, CPU)
-  with per-EP tuning (FP16, persistent TensorRT engine cache, full graph
-  optimization). See [Performance](docs/performance.md).
-- **PTZ backends** — VISCA over USB, VISCA over IP, ONVIF, and NDI.
-- **In-app updates** — checks GitHub Releases and downloads the matching asset for
-  your OS to launch the installer/new AppImage. Stable builds by default; opt into
-  pre-releases under **Help → Updates**.
+- **Múltiplas câmeras** — cada câmera executa seu próprio processo de trabalho; as identidades são mantidas por
+  câmera, sem misturar os alvos entre câmeras.
+- **Rastreamento por identidade** — selecione uma pessoa para torná-la o alvo; reconhecimento facial opcional
+  e reidentificação visual ajudam a recuperar a pessoa correta após oclusões.
+- **Controle PTZ suave** — previsão de movimento, suavização e controle de velocidade
+  para evitar movimentos bruscos, zoom fixo por padrão e
+  manutenção do enquadramento quando o alvo desaparece temporariamente.
+- **Processamento local** — ONNX Runtime seleciona o melhor acelerador disponível
+  (Apple CoreML, NVIDIA TensorRT/CUDA, Windows DirectML, Intel OpenVINO ou CPU)
+  com ajustes específicos por plataforma. Consulte a documentação de desempenho.
 
-## Quick start (from source)
+- **Protocolos PTZ** — VISCA por USB, VISCA por IP, ONVIF e NDI.
 
-Requires **Python 3.12+**.
+
+
+
+## Iniciar a partir do código-fonte
+
+Requer **Python 3.12 ou superior**.
 
 ```bash
 git clone https://github.com/AutoPTZ/autoptz
@@ -78,7 +78,7 @@ python tools/install.py --accelerator cpu --editable
 Only one `onnxruntime*` wheel can be installed at a time — see
 [Performance](docs/performance.md).
 
-## Installers
+## Instaladores
 
 Pre-built installers are published on the
 [Releases page](https://github.com/AutoPTZ/autoptz/releases): a macOS `.dmg`, a
@@ -89,7 +89,7 @@ After install, **Help → Updates → Check Now…** downloads the matching OS a
 starts it, and closes AutoPTZ so the update can finish. If a release is missing
 your OS asset, AutoPTZ opens the release page instead.
 
-## Documentation
+## Documentação
 
 | Doc | What's in it |
 | --- | --- |
@@ -101,8 +101,8 @@ your OS asset, AutoPTZ opens the release page instead.
 | [Troubleshooting](docs/troubleshooting.md) | Common issues (no boxes, wrong camera, slow tracking). |
 | [Contributing](CONTRIBUTING.md)        | Dev setup, lint/type/test gates, branch policy. |
 
-## License And Models
+## Licença e modelos
 
-AutoPTZ is licensed under the GNU Affero General Public License v3.0. See
-[LICENSE.md](LICENSE.md) and [NOTICE.md](NOTICE.md) for third-party model and
-optional dependency notices.
+O projeto-base AutoPTZ é licenciado sob GNU Affero General Public License v3.0. Como obra derivada, o WITA CAM deve preservar os termos da licença. Consulte
+[LICENSE.md](LICENSE.md) e [NOTICE.md](NOTICE.md) para avisos de modelos e
+dependências opcionais de terceiros.
