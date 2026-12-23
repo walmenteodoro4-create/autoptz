@@ -63,7 +63,7 @@ if ($LASTEXITCODE -ne 0) {
     Write-Error "Model pre-fetch failed. Stopping the build to avoid producing an incomplete/offline-unusable WITA CAM package."
     exit 1
 }
-$DefaultDetector = "autoptz\\models\\yolo11n.onnx"
+$DefaultDetector = "autoptz\models\yolo11n.onnx"
 if (-not (Test-Path $DefaultDetector) -or (Get-Item $DefaultDetector).Length -lt 262144) {
     Write-Error "The required default detector YOLO11n was not prepared correctly. Stopping the build."
     exit 1
