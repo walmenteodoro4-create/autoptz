@@ -25,8 +25,8 @@ from __future__ import annotations
 
 import argparse
 import logging
-from pathlib import Path
 import sys
+from pathlib import Path
 
 
 OSNET_FILENAME = "osnet_x0_25_msmt17.pt"
