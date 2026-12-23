@@ -7,7 +7,6 @@ Build (from the repo root, with PyInstaller installed in the venv):
 
 Outputs:
     macOS    -> dist/AutoPTZ.app   (existing macOS bundle name)
-    Windows  -> dist/WITA CAM/WITA CAM.exe  (WITA CAM branded onedir bundle)
     Windows  -> dist/WITA CAM/WITA CAM.exe  (onedir; flip ONEFILE=1 for onefile)
 
 The entry point is autoptz/__main__.py so the frozen app behaves exactly like
