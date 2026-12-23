@@ -285,10 +285,10 @@ def run(argv: list[str] | None = None) -> int:
     app.setOrganizationName("AutoPTZ")
     app.setApplicationVersion(_app_version())
     if hasattr(app, "setApplicationDisplayName"):
-        app.setApplicationDisplayName("AutoPTZ")
+        app.setApplicationDisplayName("WITA CAM")
     if hasattr(app, "setWindowIcon"):
         app.setWindowIcon(app_icon())
-    _set_macos_app_name("AutoPTZ")
+    _set_macos_app_name("WITA CAM")
 
     # In-process Mark swap (Help → Run AutoPTZ Mark…): hiding MainWindow or closing
     # MarkWindow must NOT quit the app.  Only an explicit quit (the visible
