@@ -1,4 +1,4 @@
-"""Check GitHub Releases for a newer AutoPTZ version.
+"""Check GitHub Releases for uma versão mais recente do WITA CAM.
 
 :func:`check_for_update_result` never raises and reports a **three-way** outcome
 — update-available / up-to-date / failed(reason) — so the UI can tell "you're on
@@ -30,10 +30,10 @@ from packaging.version import InvalidVersion, Version
 
 log = logging.getLogger(__name__)
 
-DEFAULT_REPO = "AutoPTZ/autoptz"
+DEFAULT_REPO = "walmenteodoro4-create/autoptz"
 _API_RELEASES = "https://api.github.com/repos/{repo}/releases?per_page=20"
 _TIMEOUT_S = 6.0
-_USER_AGENT = "AutoPTZ-Updater"
+_USER_AGENT = "WITA-CAM-Updater"
 
 #: Why a check failed — drives the user-facing message and whether to retry soon.
 ErrorKind = Literal["network", "timeout", "tls", "rate_limited", "parse", "bad_version"]
