@@ -110,15 +110,16 @@ $MakeInstaller = $env:MAKE_INSTALLER -eq "1"
 if (-not $OneFile -and $MakeInstaller) {
     $Iscc = (Get-Command iscc.exe -ErrorAction SilentlyContinue)
     if ($null -eq $Iscc) {
-        Write-Warning "iscc.exe (Inno Setup) not found on PATH; skipping installer."
-    } else {
-        $Ver = (& $Py -c "import autoptz; print(autoptz.__version__)").Trim()
-        Write-Host "==> Compiling Inno Setup installer (v$Ver)"
-        & $Iscc.Source "/DMyAppVersion=$Ver" "packaging\autoptz.iss"
-        $Installer = "dist\WITA-CAM-$Ver-windows-x64-setup.exe"
-        if (Test-Path $Installer) { Write-Host "==> Built $Installer" }
-        else { Write-Error "Inno Setup did not produce $Installer"; exit 1 }
+        throw "MAKE_INSTALLER=1 but iscc.exe (Inno Setup 6) was not found on PATH."
     }
+    $Ver = (& $Py -c "import autoptz; print(autoptz.__version__)").Trim()
+    if ($LASTEXITCODE -ne 0 -or -not $Ver) { throw "Could not read WITA CAM version from autoptz.__version__." }
+    Write-Host "==> Compiling Inno Setup installer (v$Ver)"
+    & $Iscc.Source "/DMyAppVersion=$Ver" "packaging\autoptz.iss"
+    if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed (exit code $LASTEXITCODE)." }
+    $Installer = "dist\WITA-CAM-$Ver-windows-x64-setup.exe"
+    if (Test-Path $Installer) { Write-Host "==> Built $Installer" }
+    else { Write-Error "Inno Setup did not produce $Installer"; exit 1 }
 }
 
 @'
