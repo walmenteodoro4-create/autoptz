@@ -1,17 +1,17 @@
-; Inno Setup script for AutoPTZ (Windows x64 installer).
+; Inno Setup script for WITA CAM (Windows x64 installer).
 ;
 ; Build the onedir bundle first (packaging\build_windows.ps1), then compile:
 ;   iscc /DMyAppVersion=2.0.0 packaging\autoptz.iss
-; Produces dist\AutoPTZ-<version>-windows-x64-setup.exe with Start-menu /
+; Produces dist\WITA CAM-<version>-windows-x64-setup.exe with Start-menu /
 ; optional desktop shortcuts and an uninstaller.
 
-#define MyAppName "AutoPTZ"
+#define MyAppName "WITA CAM"
 #ifndef MyAppVersion
   #define MyAppVersion "2.0.0"
 #endif
-#define MyAppPublisher "AutoPTZ"
-#define MyAppURL "https://github.com/AutoPTZ/autoptz"
-#define MyAppExeName "AutoPTZ.exe"
+#define MyAppPublisher "WITA CAM"
+#define MyAppURL "https://github.com/WITA CAM/autoptz"
+#define MyAppExeName "WITA CAM.exe"
 
 [Setup]
 ; Stable AppId so upgrades replace the prior install (do not change between releases).
@@ -26,8 +26,8 @@ DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 UninstallDisplayIcon={app}\{#MyAppExeName}
 OutputDir=..\dist
-OutputBaseFilename=AutoPTZ-{#MyAppVersion}-windows-x64-setup
-SetupIconFile=AutoPTZ.ico
+OutputBaseFilename=WITA-CAM-{#MyAppVersion}-windows-x64-setup
+SetupIconFile=WITA CAM.ico
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
@@ -35,7 +35,7 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 DisableProgramGroupPage=yes
 ; In-app updates run this installer silently.  Let Setup close the running
-; AutoPTZ so its files can be replaced, but don't let the Restart Manager
+; WITA CAM so its files can be replaced, but don't let the Restart Manager
 ; relaunch it — the silent [Run] entry below does the relaunch deterministically
 ; (avoids a double launch when an older app build also passed /RESTARTAPPLICATIONS).
 CloseApplications=yes
@@ -48,7 +48,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: unchecked
 
 [Files]
-Source: "..\dist\AutoPTZ\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\WITA CAM\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
@@ -56,9 +56,9 @@ Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
-; Interactive installs: the usual "launch AutoPTZ" checkbox on the Finished page.
+; Interactive installs: the usual "launch WITA CAM" checkbox on the Finished page.
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#MyAppName}}"; Flags: nowait postinstall skipifsilent
-; Silent installs (the in-app auto-updater): relaunch AutoPTZ automatically, since
+; Silent installs (the in-app auto-updater): relaunch WITA CAM automatically, since
 ; the Finished-page checkbox above is skipped when silent.  runasoriginaluser so
 ; the relaunched app runs as the user, not the elevated installer.
 Filename: "{app}\{#MyAppExeName}"; Flags: nowait runasoriginaluser; Check: IsSilentInstall
