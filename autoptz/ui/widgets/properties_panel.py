@@ -709,13 +709,24 @@ class PropertiesPanel(QWidget):
                 ),
             ),
         )
-        self._auto_zoom = QCheckBox("Zoom automático para enquadrar a pessoa")
+        self._auto_zoom = QCheckBox("Zoom automático da lente PTZ")
         self._auto_zoom.setToolTip(
-            "Let the controller zoom in/out to keep the chosen Framing "
-            "(set in the Tracking section)."
+            "Ative para a câmera aproximar e afastar a lente óptica automaticamente "
+            "e manter o pregador no enquadramento. Desative para controlar o zoom "
+            "manualmente pelos controles PTZ."
         )
         self._auto_zoom.toggled.connect(self._schedule)
-        self._auto_zoom.setVisible(False)
+        pf.addRow(
+            "",
+            _with_chip(
+                self._auto_zoom,
+                HelpBadge(
+                    "Ligado: a lente da câmera PTZ ajusta o zoom automaticamente. "
+                    "Desligado: o zoom fica sob controle manual. Esta opção não "
+                    "ativa zoom digital nem substitui o movimento físico da câmera."
+                ),
+            ),
+        )
         self._ndi_out = QCheckBox("Saída NDI (outros computadores)")
         self._ndi_out.setToolTip(
             "Publish the framed feed as an NDI source on your network, so any "
@@ -1291,6 +1302,7 @@ class PropertiesPanel(QWidget):
             self._ptz_address.setText(pz.get("address") or "")
             self._ptz_baud.setCurrentText(str(pz.get("baud", 9600)))
             self._auto_zoom.setChecked(bool(pz.get("auto_zoom", False)))
+            self._auto_zoom.setEnabled(not is_center_stage)
             self._vcam_out.setChecked(bool(pz.get("vcam_out", False)))
             self._ndi_out.setChecked(bool(pz.get("ndi_out", False)))
             self._refresh_presets()
@@ -1368,6 +1380,7 @@ class PropertiesPanel(QWidget):
     def _on_center_stage_toggled(self, on: bool) -> None:
         """Center Stage overrides the transport — grey the Advanced backend picker."""
         self._backend.setEnabled(not on)
+        self._auto_zoom.setEnabled(not on)
         self._schedule()
 
     def _refresh_cost_chips(self) -> None:
