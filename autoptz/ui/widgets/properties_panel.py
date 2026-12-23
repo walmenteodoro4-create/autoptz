@@ -71,15 +71,15 @@ _PRESET_THUMB = 84  # preset tile thumbnail edge (px)
 
 # Friendly labels for the unified Framing control (value → caption shown to user).
 _FRAMING_CHOICES = [
-    ("face", "Face"),
-    ("head_shoulders", "Head & Shoulders"),
-    ("upper_body", "Upper body"),
-    ("full_body", "Full body"),
+    ("face", "Rosto"),
+    ("head_shoulders", "Cabeça e ombros"),
+    ("upper_body", "Tronco"),
+    ("full_body", "Corpo inteiro"),
 ]
 
 _TRACKING_MODE_CHOICES = [
-    ("stable", "Stable target"),
-    ("responsive", "Responsive"),
+    ("stable", "Alvo estável"),
+    ("responsive", "Responsivo"),
 ]
 
 # Base tooltip for the "Track person" combo when nothing identity-specific is
@@ -277,7 +277,7 @@ class PropertiesPanel(QWidget):
         self._muted_captions: list[QLabel] = []  # muted "caption" labels
         self._ro_values: list[QLabel] = []  # read-only primary-text values
 
-        self._empty = QLabel("Select a camera to edit its settings")
+        self._empty = QLabel("Selecione uma câmera para editar suas configurações")
         self._empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
         root.addWidget(self._empty)
 
@@ -403,18 +403,18 @@ class PropertiesPanel(QWidget):
 
     def _build_controls(self) -> None:
         # General
-        g = CollapsibleGroup("General")
+        g = CollapsibleGroup("Geral")
         gf = _form()
         self._name = QLineEdit()
         self._name.editingFinished.connect(self._schedule)
-        gf.addRow("Name", self._name)
+        gf.addRow("Nome", self._name)
         self._source_type = _ro_value()
         self._ro_values.append(self._source_type)
-        gf.addRow("Source", self._source_type)
+        gf.addRow("Origem", self._source_type)
         self._address = _ro_value()
         self._ro_values.append(self._address)
-        gf.addRow("Address", self._address)
-        self._substream = QCheckBox("Use camera sub-stream")
+        gf.addRow("Endereço", self._address)
+        self._substream = QCheckBox("Usar fluxo secundário da câmera")
         self._substream.setToolTip(
             "Pull the camera's lower-resolution sub-stream (IP cameras). Much "
             "cheaper to decode; slightly less detail for detection."
@@ -430,7 +430,7 @@ class PropertiesPanel(QWidget):
         )
         gf.addRow("", self._substream_holder)
         gf.addRow(
-            "Frame rate",
+            "Taxa de quadros",
             _with_chip(
                 self._build_fps_row(),
                 HelpBadge(
@@ -444,7 +444,7 @@ class PropertiesPanel(QWidget):
         self._col.addWidget(g)
 
         # Detection
-        d = CollapsibleGroup("Detection", expanded=False)
+        d = CollapsibleGroup("Detecção", expanded=False)
         df = _form()
         self._quality = QComboBox()
         self._quality.addItems(["auto", "high", "balanced", "low"])
@@ -454,7 +454,7 @@ class PropertiesPanel(QWidget):
         )
         self._quality.currentTextChanged.connect(self._schedule)
         df.addRow(
-            "Quality floor",
+            "Qualidade mínima",
             _with_chip(
                 self._quality,
                 HelpBadge(
@@ -475,7 +475,7 @@ class PropertiesPanel(QWidget):
         self._detect_chip = CostChip("heavy")
         self._detect_chip.setToolTip(_COST_HELP["detect_interval"])
         df.addRow(
-            "Detect every N frames",
+            "Detectar a cada N quadros",
             _with_chip(
                 self._detect_interval,
                 self._detect_chip,
@@ -491,27 +491,27 @@ class PropertiesPanel(QWidget):
         self._col.addWidget(d)
 
         # Overlays — global on-video display toggles (mirror View ▸ Overlays).
-        ov = CollapsibleGroup("Overlays")
+        ov = CollapsibleGroup("Sobreposições")
         ovf = _form()
         self._overlay_boxes: dict[str, QCheckBox] = {}
         cur_ov = _safe(lambda: self._client.overlays(), {}) or {}
         for key, label, tip in (
-            ("detection", "Detection boxes", "Show a box around every detected person."),
+            ("detection", "Caixas de detecção", "Show a box around every detected person."),
             (
                 "faces",
-                "Face boxes",
+                "Caixas de rosto",
                 "Show face-recognition boxes with the matched name "
                 "(needs Face recognition enabled in Services).",
             ),
             (
                 "pose",
-                "Pose skeleton",
+                "Esqueleto corporal",
                 "Draw the selected person's body skeleton — shows for whoever you "
                 "click/track (needs Pose enabled in Services).",
             ),
             (
                 "prediction",
-                "Motion prediction",
+                "Previsão de movimento",
                 "Debug overlay: draw predicted target motion/ghost box. Off by "
                 "default so the target overlay stays one true box plus PTZ aim dot.",
             ),
@@ -527,11 +527,11 @@ class PropertiesPanel(QWidget):
         _connect(self._client, "overlaysChanged", self._refresh_overlay_boxes)
 
         # Tracking
-        tr = CollapsibleGroup("Tracking", expanded=False)
+        tr = CollapsibleGroup("Rastreamento", expanded=False)
         # Prominent Start/Stop button — the unmistakable master switch (the #1
         # ask was an obvious STOP).  Big, full-width, accent when off / red when
         # on, with enough height that the descender in "Stop" isn't clipped.
-        self._track_btn = QPushButton("Track")
+        self._track_btn = QPushButton("Rastrear")
         self._track_btn.setObjectName("trackToggleBtn")
         self._track_btn.setCheckable(True)
         self._track_btn.setMinimumHeight(T.fs(34))
@@ -570,7 +570,7 @@ class PropertiesPanel(QWidget):
         self._target_combo.setToolTip(_TARGET_COMBO_HELP)
         self._target_combo.currentIndexChanged.connect(self._on_target_changed)
         tf.addRow(
-            "Track person",
+            "Pessoa-alvo",
             _with_chip(
                 self._target_combo,
                 HelpBadge(
@@ -591,7 +591,7 @@ class PropertiesPanel(QWidget):
         self._tracking_mode.currentIndexChanged.connect(self._schedule)
         self._tracking_mode.currentIndexChanged.connect(self._refresh_reid_gating)
         tf.addRow(
-            "Mode",
+            "Modo",
             _with_chip(
                 self._tracking_mode,
                 HelpBadge(
@@ -614,7 +614,7 @@ class PropertiesPanel(QWidget):
         self._tracker_chip = CostChip("medium")
         self._tracker_chip.setToolTip(_COST_HELP["tracker"])
         tf.addRow(
-            "Tracker",
+            "Rastreador",
             _with_chip(
                 self._tracker,
                 self._tracker_chip,
@@ -639,9 +639,9 @@ class PropertiesPanel(QWidget):
             "fit the whole person. Drives BOTH the aim point and the auto-zoom "
             "tightness. Pair it with “Ignore arms” below."
         )
-        tf.addRow("Frame on", _with_chip(self._framing, framing_help))
+        tf.addRow("Enquadrar", _with_chip(self._framing, framing_help))
         # Builder, part 2 — whether arms are ignored (steady) or included (widen).
-        self._ignore_arms = QCheckBox("Ignore arms (steadier)")
+        self._ignore_arms = QCheckBox("Ignorar braços (mais estável)")
         self._ignore_arms.setToolTip(
             "On: the aim sits on the body (pose torso) and the zoom stays steady "
             "when arms move — raising a hand won't yank or widen the shot. "
@@ -673,7 +673,7 @@ class PropertiesPanel(QWidget):
         # Center Stage: the user-facing toggle for software auto-framing. When on,
         # this camera uses the digital backend (crop-follow) instead of hardware PTZ;
         # the raw transport selector (moved to Advanced below) is then overridden.
-        self._center_stage = QCheckBox("Center Stage — auto-frame (no PTZ)")
+        self._center_stage = QCheckBox("Enquadramento digital automático (sem PTZ)")
         self._center_stage.setToolTip(
             "Software auto-framing: digitally pans and zooms a crop to follow the "
             "selected target, for cameras without motorised PTZ. Select a person to "
@@ -692,7 +692,7 @@ class PropertiesPanel(QWidget):
                 ),
             ),
         )
-        self._group_framing = QCheckBox("Frame the group when no one is locked")
+        self._group_framing = QCheckBox("Enquadrar o grupo quando ninguém estiver selecionado")
         self._group_framing.setToolTip(
             "With several people in view and no one locked, frame everyone together "
             "instead of one person. A person you explicitly lock always wins."
@@ -709,14 +709,14 @@ class PropertiesPanel(QWidget):
                 ),
             ),
         )
-        self._auto_zoom = QCheckBox("Auto-zoom to frame the subject")
+        self._auto_zoom = QCheckBox("Zoom automático para enquadrar a pessoa")
         self._auto_zoom.setToolTip(
             "Let the controller zoom in/out to keep the chosen Framing "
             "(set in the Tracking section)."
         )
         self._auto_zoom.toggled.connect(self._schedule)
         self._auto_zoom.setVisible(False)
-        self._ndi_out = QCheckBox("NDI output (other computers)")
+        self._ndi_out = QCheckBox("Saída NDI (outros computadores)")
         self._ndi_out.setToolTip(
             "Publish the framed feed as an NDI source on your network, so any "
             "computer running an NDI receiver (OBS, vMix, a monitor) can pick it up."
@@ -734,7 +734,7 @@ class PropertiesPanel(QWidget):
                 ),
             ),
         )
-        self._vcam_out = QCheckBox("Virtual camera (this computer)")
+        self._vcam_out = QCheckBox("Câmera virtual (este computador)")
         self._vcam_out.setToolTip(
             "Publish the framed feed as a virtual camera device on THIS computer "
             "(Zoom / Teams / OBS). Needs a system virtual-camera driver installed."
@@ -756,7 +756,7 @@ class PropertiesPanel(QWidget):
         # Advanced — the raw transport selector + address, tucked away. Most users
         # use Center Stage (software) or leave the backend on auto-probe, so the
         # protocol picker lives here rather than front-and-centre.
-        adv_ptz = CollapsibleGroup("Advanced", expanded=False)
+        adv_ptz = CollapsibleGroup("Avançado", expanded=False)
         apf = _form()
         self._backend = QComboBox()
         self._backend.addItems(["auto", "ndi", "visca_ip", "visca_usb", "onvif"])
@@ -833,7 +833,7 @@ class PropertiesPanel(QWidget):
         head = QHBoxLayout()
         head.setContentsMargins(0, 0, 0, 0)
         head.setSpacing(6)
-        cap = QLabel("Manual control")
+        cap = QLabel("Controle manual")
         self._muted_captions.append(cap)
         head.addWidget(cap)
         head.addWidget(
@@ -932,7 +932,7 @@ class PropertiesPanel(QWidget):
         actions = QHBoxLayout()
         actions.setContentsMargins(0, 0, 0, 0)
         actions.setSpacing(6)
-        self._home_btn = QPushButton("⌂  Home")
+        self._home_btn = QPushButton("⌂  Posição inicial")
         self._home_btn.setObjectName("ptzActionBtn")
         self._home_btn.setMinimumHeight(T.fs(28))
         self._home_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
@@ -994,7 +994,7 @@ class PropertiesPanel(QWidget):
         head = QHBoxLayout()
         head.setContentsMargins(0, 0, 0, 0)
         head.setSpacing(6)
-        cap = QLabel("Presets")
+        cap = QLabel("Predefinições")
         self._muted_captions.append(cap)
         head.addWidget(cap)
         head.addWidget(
@@ -1590,7 +1590,7 @@ class PropertiesPanel(QWidget):
             0.0,
         )
         if m <= 0:
-            self._fps_measured.setText("measured: —")
+            self._fps_measured.setText("medido: —")
             return
         requested = float(self._fps.value())
         text = f"measured: {m:.1f} fps"
@@ -1633,7 +1633,7 @@ class PropertiesPanel(QWidget):
         self._target_combo.blockSignals(True)
         try:
             self._target_combo.clear()
-            self._target_combo.addItem("— Anyone —", "")
+            self._target_combo.addItem("— Qualquer pessoa —", "")
             for p in people:
                 self._target_combo.addItem(p.get("name") or "(unnamed)", p.get("id") or "")
             idx = self._target_combo.findData(cur) if cur else 0
@@ -1672,7 +1672,7 @@ class PropertiesPanel(QWidget):
 
     def _apply_track_label(self, on: bool) -> None:
         """Make the on-state unmistakable: a red ■ Stop Tracking button."""
-        self._track_btn.setText("■  Stop Tracking" if on else "Track")
+        self._track_btn.setText("■  Parar rastreamento" if on else "Rastrear")
         self._restyle_track_btn(on)
 
     def _restyle_track_btn(self, on: bool) -> None:
