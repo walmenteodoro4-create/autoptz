@@ -10,7 +10,7 @@
   #define MyAppVersion "2.0.0"
 #endif
 #define MyAppPublisher "WITA CAM"
-#define MyAppURL "https://github.com/WITA CAM/autoptz"
+#define MyAppURL "https://github.com/walmenteodoro4-create/autoptz"
 #define MyAppExeName "WITA CAM.exe"
 
 [Setup]
@@ -27,7 +27,7 @@ DefaultGroupName={#MyAppName}
 UninstallDisplayIcon={app}\{#MyAppExeName}
 OutputDir=..\dist
 OutputBaseFilename=WITA-CAM-{#MyAppVersion}-windows-x64-setup
-SetupIconFile=WITA CAM.ico
+SetupIconFile=AutoPTZ.ico
 Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
