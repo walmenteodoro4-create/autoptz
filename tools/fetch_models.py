@@ -16,8 +16,9 @@ insightface cache so face enrolment works when later run OFFLINE — the fix for
 ``--detector-only``.  ReID (boxmot) weights use their upstream cache and are not
 fetched here.
 
-Exit code 0 only when at least one detector ONNX is available afterwards, 1 otherwise. Pose and face models are optional.  A
-failed face download is a warning only (face is optional), not a hard failure.
+Exit code 0 only when at least one detector ONNX and the OSNet ReID checkpoint
+are available and OSNet loads successfully. Pose and face models are optional.
+A failed face download is a warning only, not a hard failure.
 """
 
 from __future__ import annotations
