@@ -68,9 +68,9 @@ class PersonDetailDialog(QDialog):
         col.addWidget(self._title)
 
         hint = QLabel(
-            "Click a photo to make it the profile picture, or use its remove button. The "
-            "engine also gathers fresh shots automatically while the person is on "
-            "camera, so this gallery keeps improving on its own."
+            "Clique em uma foto para defini-la como imagem do perfil ou use o botão de remoção. O "
+            "sistema também captura novas imagens automaticamente enquanto a pessoa aparece na "
+            "câmera, mantendo esta galeria atualizada."
         )
         hint.setWordWrap(True)
         hint.setStyleSheet(f"color: {T.CURRENT.muted}; font-size: 11px;")
@@ -87,12 +87,12 @@ class PersonDetailDialog(QDialog):
         col.addWidget(scroll, 1)
 
         controls = QHBoxLayout()
-        add = AccentButton("Add photo...")
-        add.setToolTip("Import an image file as a profile/gallery photo for this person.")
+        add = AccentButton("Adicionar foto...")
+        add.setToolTip("Importar uma imagem para o perfil ou a galeria desta pessoa.")
         add.clicked.connect(self._add_photo)
         controls.addWidget(add)
         controls.addStretch(1)
-        close = QPushButton("Close")
+        close = QPushButton("Fechar")
         close.clicked.connect(self.accept)
         controls.addWidget(close)
         col.addLayout(controls)
@@ -131,12 +131,12 @@ class PersonDetailDialog(QDialog):
 
     def _rebuild(self) -> None:
         name, profile, thumbs = self._snapshot()
-        self._title.setText(f"Photos — {name or 'this person'}  ·  {len(thumbs)}")
+        self._title.setText(f"Fotos — {name or 'esta pessoa'}  ·  {len(thumbs)}")
         _clear(self._grid)
         if not thumbs:
             empty = QLabel(
-                "No photos yet. Add one, or let the engine capture some "
-                "while the person is on camera."
+                "Ainda não há fotos. Adicione uma ou deixe o sistema capturar imagens "
+                "enquanto a pessoa estiver diante da câmera."
             )
             empty.setWordWrap(True)
             empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -171,20 +171,20 @@ class PersonDetailDialog(QDialog):
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(6)
         if is_profile:
-            badge = QLabel("● Profile")
+            badge = QLabel("● Perfil")
             badge.setStyleSheet(f"color: {T.ACCENT_FALLBACK}; font-size: 11px; font-weight: 700;")
             row.addWidget(badge)
         else:
-            setp = QPushButton("Set profile")
+            setp = QPushButton("Definir como perfil")
             setp.setCursor(Qt.CursorShape.PointingHandCursor)
-            setp.setToolTip("Make this the profile picture")
+            setp.setToolTip("Definir como imagem do perfil")
             setp.clicked.connect(
                 lambda *_a, idx=index: self._client.setProfileThumbnail(self._identity_id, idx)
             )
             row.addWidget(setp)
         row.addStretch(1)
         # The single, consistent delete affordance (small icon, red on hover).
-        rm = IconButton("x", tip="Remove this photo", danger=True, size=24)
+        rm = IconButton("x", tip="Remover esta foto", danger=True, size=24)
         rm.clicked.connect(
             lambda *_a, idx=index: self._client.removeIdentityPhoto(self._identity_id, idx)
         )
@@ -196,7 +196,7 @@ class PersonDetailDialog(QDialog):
 
     def _add_photo(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
-            self, "Add Photo", "", "Images (*.png *.jpg *.jpeg *.bmp *.webp)"
+            self, "Adicionar foto", "", "Images (*.png *.jpg *.jpeg *.bmp *.webp)"
         )
         if not path:
             return
