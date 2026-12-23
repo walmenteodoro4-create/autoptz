@@ -1,0 +1,40 @@
+name: Prepare Ruff formatting patch
+
+on:
+  push:
+    branches: ["wita-cam/development"]
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  format-patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: wita-cam/development
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install ruff==0.9.10
+      - name: Format the nine files and create patch
+        run: |
+          ruff format \
+            autoptz/engine/pipeline/reid.py \
+            autoptz/ui/widgets/camera_info_panel.py \
+            autoptz/ui/widgets/camera_tile.py \
+            autoptz/ui/widgets/dialogs/register_person.py \
+            autoptz/ui/widgets/main_window.py \
+            autoptz/ui/widgets/people_panel.py \
+            autoptz/ui/widgets/services_panel.py \
+            autoptz/ui/widgets/status_bar.py \
+            tests/test_reid_device.py
+          git diff --binary > ruff-format.patch
+          test -s ruff-format.patch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wita-cam-ruff-format-patch
+          path: ruff-format.patch
+          if-no-files-found: error
