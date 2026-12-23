@@ -30,7 +30,7 @@ class AboutDialog(QDialog):
     def __init__(self, client: Any = None, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._client = client
-        self.setWindowTitle("About AutoPTZ")
+        self.setWindowTitle("Sobre o WITA CAM")
         self.setModal(True)
         self.setMinimumWidth(360)
 
@@ -53,11 +53,11 @@ class AboutDialog(QDialog):
             )
         col.addWidget(mark, 0, Qt.AlignmentFlag.AlignHCenter)
 
-        name = QLabel("AutoPTZ")
+        name = QLabel("WITA CAM")
         name.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         name.setStyleSheet("font-size: 22px; font-weight: 700;")
         col.addWidget(name)
-        sub = QLabel("AI-driven PTZ camera tracking")
+        sub = QLabel("Cameraman virtual para câmeras PTZ")
         sub.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         sub.setStyleSheet(f"color: {T.CURRENT.subtext};")
         col.addWidget(sub)
@@ -65,19 +65,19 @@ class AboutDialog(QDialog):
 
         form = QFormLayout()
         form.setHorizontalSpacing(16)
-        form.addRow("Version", QLabel(VERSION))
-        form.addRow("Author", QLabel("Stevenson Chittumuri"))
+        form.addRow("Versão", QLabel(VERSION))
+        form.addRow("Projeto-base", QLabel("AutoPTZ — GNU AGPL-3.0"))
         ep = "Engine stopped"
         try:
             if client and client.engineRunning:
                 ep = (client.engineEp or "—").replace("ExecutionProvider", "")
         except Exception:  # noqa: BLE001
             pass
-        form.addRow("Inference EP", QLabel(ep))
+        form.addRow("Acelerador de IA", QLabel(ep))
         link = QLabel(f'<a href="{GITHUB_URL}" style="color:{T.ACCENT_FALLBACK}">{GITHUB_URL}</a>')
         link.setOpenExternalLinks(False)
         link.linkActivated.connect(lambda u: QDesktopServices.openUrl(QUrl(u)))
-        form.addRow("GitHub", link)
+        form.addRow("Código-fonte", link)
         linkedin = QLabel(
             f'<a href="{LINKEDIN_URL}" style="color:{T.ACCENT_FALLBACK}">{LINKEDIN_URL}</a>'
         )
