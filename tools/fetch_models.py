@@ -25,13 +25,12 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+from pathlib import Path
 
 
 OSNET_FILENAME = "osnet_x0_25_msmt17.pt"
 OSNET_GOOGLE_DRIVE_ID = "1sSwXSUlj4_tHZequ_iZ8w_Jh0VaRQMqF"
 OSNET_MIN_BYTES = 1_000_000
-from pathlib import Path
-
 
 
 def ensure_reid_model(cache_dir: Path, log: logging.Logger) -> bool:
