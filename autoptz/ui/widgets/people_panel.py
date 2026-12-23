@@ -262,7 +262,7 @@ class PeoplePanel(QWidget):
             mid.addWidget(strip)
 
         n = len(rec["thumbs"]) or (1 if rec["thumb"] else 0)
-        hint = QLabel(f"{n} photo{'s' if n != 1 else ''} captured")
+        hint = QLabel(f"{n} foto{'s' if n != 1 else ''} capturada{'s' if n != 1 else ''}")
         hint.setStyleSheet(f"color: {T.CURRENT.muted}; font-size: 11px;")
         mid.addWidget(hint)
 
@@ -389,7 +389,7 @@ class PeoplePanel(QWidget):
 
     def _photos_button(self, identity_id: str) -> QPushButton:
         """Open the full photo manager (review all / add / set profile / delete)."""
-        btn = QPushButton("Photos")
+        btn = QPushButton("Fotos")
         btn.setCursor(Qt.CursorShape.PointingHandCursor)
         btn.setToolTip(
             "Review every photo, add one, pick the profile picture, or remove a bad shot."
@@ -437,7 +437,7 @@ class PeoplePanel(QWidget):
 
     def _delete(self, identity_id: str, name: str) -> None:
         if (
-            QMessageBox.question(self, "Delete person", f"Excluir “{name or 'esta pessoa'}”?)
+            QMessageBox.question(self, "Excluir pessoa", f"Excluir “{name or 'esta pessoa'}”?)
             == QMessageBox.StandardButton.Yes
         ):
             self._client.deleteIdentity(identity_id)
