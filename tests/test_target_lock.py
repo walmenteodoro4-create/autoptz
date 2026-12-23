@@ -82,6 +82,61 @@ def _track(track_id: int, bbox: BBox, *, confidence: float = 0.9) -> TrackInfo:
     return TrackInfo(track_id=track_id, bbox=bbox, confidence=confidence)
 
 
+    def test_repeated_bbox_jump_stays_held_while_another_person_overlaps(self):
+        w = _worker()
+        w._target_track_id = 1
+
+        original = _track(1, BBox(x1=100, y1=100, x2=220, y2=360))
+        nearby = _track(2, BBox(x1=210, y1=100, x2=330, y2=360))
+        w._apply_target_lock([original, nearby], frame=None, now=1.0)
+        assert w._target_lock.status == "locked"
+
+        # The selected track suddenly appears on top of the nearby person.
+        jumped = _track(1, BBox(x1=300, y1=100, x2=420, y2=360))
+        crossing = _track(2, BBox(x1=310, y1=100, x2=430, y2=360))
+        w._apply_target_lock([jumped, crossing], frame=None, now=1.1)
+        assert w._target_lock.status == "ambiguous"
+        assert jumped.lost is True
+        assert jumped.bbox.x1 == 100
+
+        # Even a second stable detection at the new position must not release
+        # the lock while the competing person still overlaps it.
+        repeated = _track(1, BBox(x1=305, y1=100, x2=425, y2=360))
+        still_crossing = _track(2, BBox(x1=315, y1=100, x2=435, y2=360))
+        w._apply_target_lock([repeated, still_crossing], frame=None, now=1.2)
+        assert w._target_lock.status == "ambiguous"
+        assert w._target_lock.reason == "blocked"
+        assert repeated.lost is True
+        assert repeated.bbox.x1 == 100
+
+    def test_repeated_bbox_jump_can_release_after_crowding_clears(self):
+        w = _worker()
+        w._target_track_id = 1
+
+        original = _track(1, BBox(x1=100, y1=100, x2=220, y2=360))
+        nearby = _track(2, BBox(x1=210, y1=100, x2=330, y2=360))
+        w._apply_target_lock([original, nearby], frame=None, now=1.0)
+
+        jumped = _track(1, BBox(x1=300, y1=100, x2=420, y2=360))
+        crossing = _track(2, BBox(x1=310, y1=100, x2=430, y2=360))
+        w._apply_target_lock([jumped, crossing], frame=None, now=1.1)
+        assert w._target_lock.status == "ambiguous"
+
+        # Once the competing person is no longer close, two consistent frames
+        # are sufficient to confirm that the selected subject really moved.
+        clear = _track(2, BBox(x1=500, y1=100, x2=620, y2=360))
+        first_clear = _track(1, BBox(x1=300, y1=100, x2=420, y2=360))
+        w._apply_target_lock([first_clear, clear], frame=None, now=1.2)
+        assert w._target_lock.status == "ambiguous"
+
+        second_clear = _track(1, BBox(x1=305, y1=100, x2=425, y2=360))
+        clear_again = _track(2, BBox(x1=500, y1=100, x2=620, y2=360))
+        w._apply_target_lock([second_clear, clear_again], frame=None, now=1.3)
+        assert w._target_lock.status == "locked"
+        assert w._target_lock.trusted_bbox is not None
+        assert w._target_lock.trusted_bbox.x1 == 305
+
+
 class TestTargetBoxEvidence:
     def test_unusable_ptz_box_rejects_degenerate_and_tiny_boxes(self):
         w = _worker()
