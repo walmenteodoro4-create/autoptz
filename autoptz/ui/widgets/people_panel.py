@@ -437,7 +437,7 @@ class PeoplePanel(QWidget):
 
     def _delete(self, identity_id: str, name: str) -> None:
         if (
-            QMessageBox.question(self, "Excluir pessoa", f"Excluir “{name or 'esta pessoa'}”?)
+            QMessageBox.question(self, "Excluir pessoa", f"Excluir “{name or 'esta pessoa'}”?")
             == QMessageBox.StandardButton.Yes
         ):
             self._client.deleteIdentity(identity_id)
