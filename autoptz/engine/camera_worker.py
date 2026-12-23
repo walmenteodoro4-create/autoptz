@@ -2463,20 +2463,21 @@ class CameraWorker:
         # pose when the body keypoints vouch for the same person.
         crowded = self._target_crowded(target, tracks)
         jumped = self._target_bbox_jumped(target)
-        if jumped and not self._target_pose_trusted(target, frame, now, tracks):
+        if jumped:
+            if crowded:
+                # A repeated box jump is NOT enough to accept a new location when
+                # another person overlaps the target. During a crossing, the
+                # tracker can keep returning the wrong person's box for several
+                # frames; only target-specific pose evidence may release this hold.
+                if self._target_pose_trusted(target, frame, now, tracks):
+                    self._store_trusted_target(target, now)
+                    return
+                self._mark_target_ambiguous(target, now=now, reason="blocked")
+                return
             if self._jump_candidate_confirmed(target, now):
                 self._store_trusted_target(target, now)
                 return
-            self._mark_target_ambiguous(
-                target, now=now, reason="blocked" if crowded else "bbox_jump"
-            )
-            return
-
-        if crowded and jumped:
-            if self._target_pose_trusted(target, frame, now, tracks):
-                self._store_trusted_target(target, now)
-                return
-            self._mark_target_ambiguous(target, now=now, reason="blocked")
+            self._mark_target_ambiguous(target, now=now, reason="bbox_jump")
             return
         self._store_trusted_target(target, now)
 
