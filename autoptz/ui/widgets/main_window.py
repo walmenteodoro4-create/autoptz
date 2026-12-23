@@ -376,21 +376,21 @@ class MainWindow(QMainWindow):
             "Iniciar",
             self._client.userStartEngine,
             "Ctrl+E",
-            "Start the detection/tracking engine and open all enabled cameras.",
+            "Inicia o sistema de detecção e rastreamento e abre todas as câmeras ativadas.",
         )
         self._act_stop = _action(
             self,
             "Parar",
             self._client.userStopEngine,
             "Ctrl+Shift+E",
-            "Stop the engine and release all cameras.",
+            "Para o sistema e libera todas as câmeras.",
         )
         self._act_restart = _action(
             self,
             "Reiniciar",
             self._client.restartEngine,
             "Ctrl+Shift+R",
-            "Restart the engine — re-applies model and execution-provider settings.",
+            "Reinicia o sistema e reaplica as configurações de modelos e aceleradores.",
         )
         engine.addAction(self._act_start)
         engine.addAction(self._act_stop)
@@ -402,8 +402,8 @@ class MainWindow(QMainWindow):
                 "Modelos...",
                 self._open_model_manager,
                 tip=(
-                    "Open model setup with selectable detector/pose models, "
-                    "cache status, download/remove actions, and reminder settings."
+                    "Abre a configuração dos modelos de detecção e pose, "
+                    "mostra o estado do cache e permite baixar ou remover modelos."
                 ),
             )
         )
@@ -413,8 +413,8 @@ class MainWindow(QMainWindow):
             "Parar todos os rastreamentos",
             self._stop_all_tracking,
             "Ctrl+Shift+T",
-            "Turn off person tracking on every camera at once. Cameras keep "
-            "streaming; only the auto-follow is disabled.",
+            "Desativa o rastreamento de pessoas em todas as câmeras. A transmissão continua; "
+            "somente o acompanhamento automático é desligado.",
         )
         engine.addAction(self._act_stop_tracking)
 
@@ -434,9 +434,9 @@ class MainWindow(QMainWindow):
         group.setExclusive(True)
         current = _safe(lambda: str(self._client.themeMode), "dark")
         tips = {
-            "system": "Follow the OS light/dark setting.",
-            "dark": "Dark broadcast palette (easiest on the eyes).",
-            "light": "Light palette for bright rooms.",
+            "system": "Seguir a aparência clara ou escura do sistema operacional.",
+            "dark": "Tema escuro, indicado para ambientes de transmissão.",
+            "light": "Tema claro, indicado para ambientes bem iluminados.",
         }
         for mode, label in (("system", "Sistema"), ("dark", "Escuro"), ("light", "Claro")):
             act = QAction(label, self, checkable=True)
@@ -453,13 +453,13 @@ class MainWindow(QMainWindow):
         overlays.setToolTipsVisible(True)
         cur = _safe(lambda: self._client.overlays(), {}) or {}
         for key, label, tip in (
-            ("detection", "Caixas de detecção", "Show a box around every detected person."),
-            ("faces", "Caixas de rosto", "Show face-recognition boxes with the matched name."),
-            ("pose", "Esqueleto corporal", "Draw the tracked person's body skeleton."),
+            ("detection", "Caixas de detecção", "Exibir uma caixa ao redor de cada pessoa detectada."),
+            ("faces", "Caixas de rosto", "Exibir caixas de reconhecimento facial com o nome identificado."),
+            ("pose", "Esqueleto corporal", "Exibir o esqueleto corporal da pessoa rastreada."),
             (
                 "prediction",
                 "Previsão de movimento",
-                "Debug overlay: draw the target prediction ghost/lead indicator.",
+                "Sobreposição de diagnóstico que mostra a previsão de movimento do alvo.",
             ),
         ):
             act = QAction(label, self, checkable=True)
@@ -472,14 +472,14 @@ class MainWindow(QMainWindow):
         view.addSeparator()
         self._act_toggle_left = QAction("Mostrar painel esquerdo", self, checkable=True)
         self._act_toggle_left.setShortcut("Ctrl+Alt+[")
-        self._act_toggle_left.setToolTip("Show or hide the left Properties panel.")
+        self._act_toggle_left.setToolTip("Mostrar ou ocultar o painel esquerdo de configurações.")
         self._act_toggle_left.setStatusTip(self._act_toggle_left.toolTip())
         self._act_toggle_left.toggled.connect(self._set_left_panel_visible)
         view.addAction(self._act_toggle_left)
         self._act_toggle_right = QAction("Mostrar painel direito", self, checkable=True)
         self._act_toggle_right.setShortcut("Ctrl+Alt+]")
         self._act_toggle_right.setToolTip(
-            "Show or hide the right Camera Info / People / Services panel."
+            "Mostrar ou ocultar o painel direito de informações, pessoas e serviços."
         )
         self._act_toggle_right.setStatusTip(self._act_toggle_right.toolTip())
         self._act_toggle_right.toggled.connect(self._set_right_panel_visible)
@@ -504,14 +504,14 @@ class MainWindow(QMainWindow):
                 self,
                 "Verificar agora…",
                 self._updates.check_now,
-                tip="Check GitHub for a newer AutoPTZ release.",
+                tip="Verificar se há uma nova versão do WITA CAM no GitHub.",
             )
         )
         updates.addSeparator()
         self._act_auto_check = QAction("Verificar automaticamente ao iniciar", self, checkable=True)
         self._act_auto_check.setChecked(self._updates.auto_check_enabled)
         self._act_auto_check.setToolTip(
-            "Check GitHub for a newer release once a day when AutoPTZ starts."
+            "Verificar diariamente se há uma nova versão do WITA CAM ao iniciar."
         )
         self._act_auto_check.setStatusTip(self._act_auto_check.toolTip())
         self._act_auto_check.toggled.connect(self._updates.set_auto_check)
@@ -519,7 +519,7 @@ class MainWindow(QMainWindow):
         self._act_prereleases = QAction("Incluir versões beta", self, checkable=True)
         self._act_prereleases.setChecked(self._updates.include_prereleases)
         self._act_prereleases.setToolTip(
-            "Also offer beta / release-candidate builds when checking for updates."
+            "Também oferecer versões beta e candidatas durante a verificação."
         )
         self._act_prereleases.setStatusTip(self._act_prereleases.toolTip())
         self._act_prereleases.toggled.connect(self._updates.set_include_prereleases)
@@ -530,7 +530,7 @@ class MainWindow(QMainWindow):
                 self,
                 "Executar teste de desempenho…",
                 self._start_mark,
-                tip="Benchmark this machine with simulated cameras (3DMark-style).",
+                tip="Avaliar o desempenho deste computador usando câmeras simuladas.",
             )
         )
         self._act_experimental = _action(
@@ -538,8 +538,8 @@ class MainWindow(QMainWindow):
             "Recursos experimentais…",
             self._open_experimental_features,
             tip=(
-                "Turn optional engine features on or off (e.g. the shared "
-                "detection server). Most changes apply after a restart."
+                "Ativar ou desativar recursos opcionais do sistema (por exemplo, "
+                "o servidor compartilhado de detecção). A maioria das alterações exige reinicialização."
             ),
         )
         helpm.addAction(self._act_experimental)
@@ -547,7 +547,7 @@ class MainWindow(QMainWindow):
 
     def _build_scale_menu(self, view: QMenu) -> None:
         """View → UI Scale: discrete steps + Zoom In/Out/Reset shortcuts."""
-        scale = view.addMenu("UI Scale")
+        scale = view.addMenu("Escala da interface")
         scale.setToolTipsVisible(True)
         self._scale_group = QActionGroup(self)
         self._scale_group.setExclusive(True)
@@ -558,7 +558,7 @@ class MainWindow(QMainWindow):
         )
         for s in steps:
             act = QAction(f"{round(s * 100)}%", self, checkable=True)
-            act.setToolTip("Scale all text and controls by this amount.")
+            act.setToolTip("Ajustar o tamanho de todos os textos e controles.")
             act.triggered.connect(lambda _c, f=s: self._set_scale(f))
             self._scale_group.addAction(act)
             scale.addAction(act)
