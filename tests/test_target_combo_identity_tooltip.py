@@ -109,7 +109,7 @@ def test_target_combo_tooltip_mirrors_full_identity_name_at_floor_width(qtapp) -
 
 
 def test_target_combo_tooltip_keeps_help_text_for_anyone(qtapp) -> None:
-    """No identity is selected ('— Anyone —') -> keep the descriptive help
+    """No identity is selected ('— Qualquer pessoa —') -> keep the descriptive help
     tooltip instead of mirroring a (non-existent) identity name."""
     from autoptz.ui.engine_client import EngineClient
     from autoptz.ui.frames import ShmFrameSource
@@ -122,7 +122,7 @@ def test_target_combo_tooltip_keeps_help_text_for_anyone(qtapp) -> None:
         panel.set_camera(cid)
         qtapp.processEvents()
         combo = panel._target_combo
-        assert combo.currentText() == "— Anyone —"
-        assert "registered person" in combo.toolTip()
+        assert combo.currentText() == "— Qualquer pessoa —"
+        assert "pessoa cadastrada" in combo.toolTip()
     finally:
         panel.deleteLater()
