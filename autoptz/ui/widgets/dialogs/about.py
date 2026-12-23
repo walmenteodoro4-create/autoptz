@@ -67,7 +67,7 @@ class AboutDialog(QDialog):
         form.setHorizontalSpacing(16)
         form.addRow("Versão", QLabel(VERSION))
         form.addRow("Projeto-base", QLabel("AutoPTZ — GNU AGPL-3.0"))
-        ep = "Engine stopped"
+        ep = "Sistema parado"
         try:
             if client and client.engineRunning:
                 ep = (client.engineEp or "—").replace("ExecutionProvider", "")
@@ -87,7 +87,7 @@ class AboutDialog(QDialog):
         col.addLayout(form)
 
         col.addSpacing(8)
-        close = QPushButton("Close")
+        close = QPushButton("Fechar")
         close.setProperty("accent", True)
         close.clicked.connect(self.accept)
         col.addWidget(close, 0, Qt.AlignmentFlag.AlignHCenter)
