@@ -107,6 +107,18 @@ if (-not (Test-Path $Out)) {
 }
 Write-Host "==> Built $Out"
 
+# PyInstaller must carry the OSNet checkpoint into the distributable bundle.
+# In onedir mode, verify the real output tree rather than trusting the spec input.
+if (-not $OneFile) {
+    $BundledReID = Get-ChildItem -Path "dist\WITA CAM" -Filter "osnet_x0_25_msmt17.pt" -Recurse -File |
+        Select-Object -First 1
+    if ($null -eq $BundledReID -or $BundledReID.Length -lt 1000000) {
+        Write-Error "PyInstaller output is missing the OSNet ReID checkpoint. Refusing incomplete WITA CAM build."
+        exit 1
+    }
+    Write-Host "==> Bundled OSNet verified: $($BundledReID.FullName)"
+}
+
 # -- 6. (optional) Inno Setup installer ---------------------------------------
 # MakeInstaller (or $env:MAKE_INSTALLER=1) compiles the onedir bundle into
 # dist\WITA-CAM-<version>-windows-x64-setup.exe when iscc.exe (Inno Setup 6) is on
