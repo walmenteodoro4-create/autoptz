@@ -6,7 +6,7 @@ Build (from the repo root, with PyInstaller installed in the venv):
     pyinstaller packaging/autoptz.spec --noconfirm
 
 Outputs:
-    macOS    -> dist/WITA CAM.app   (proper bundle; menu reads "AutoPTZ")
+    macOS    -> dist/WITA CAM.app   (proper bundle; menu reads "WITA CAM")
     Windows  -> dist/WITA CAM/WITA CAM.exe  (onedir; flip ONEFILE=1 for onefile)
 
 The entry point is autoptz/__main__.py so the frozen app behaves exactly like
@@ -185,7 +185,7 @@ for opt_pkg in ("boxmot", "insightface", "av", "onnx", "cyndilib"):
     except Exception:
         pass
 
-# Trim bloat that the ML/UI deps pull in but AutoPTZ never uses at runtime.
+# Trim bloat that the ML/UI deps pull in but WITA CAM never uses at runtime.
 #   - ultralytics: export-only fallback, redundant with the prebuilt download and
 #     unimportable without matplotlib (see above).  Excluding it also drops the
 #     pandas/matplotlib it alone dragged in (boxmot has no pandas use; insightface
@@ -309,6 +309,6 @@ if IS_MACOS and not ONEFILE:
         bundle_identifier=info_plist.get("CFBundleIdentifier", "com.autoptz.app"),
         version=info_plist.get("CFBundleShortVersionString", "2.0.0"),
         # info_plist wins over PyInstaller's auto-generated keys — this is where
-        # CFBundleName=AutoPTZ + NSCameraUsageDescription get baked in.
+        # CFBundleName=WITA CAM + NSCameraUsageDescription get baked in.
         info_plist=info_plist,
     )
