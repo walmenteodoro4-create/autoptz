@@ -161,7 +161,7 @@ class StatusBar(QWidget):
         color = {"healthy": T.TRACKING, "degraded": T.WARNING, "error": T.ERROR}.get(
             state, T.CURRENT.muted
         )
-        cams = f"{n} cam" if n == 1 else f"{n} cams"
+        cams = f"{n} câmera" if n == 1 else f"{n} câmeras"
         if not bool(_safe(lambda: self._client.engineRunning, False)):
             self._summary.setText(f"{cams}")
             return
@@ -170,22 +170,22 @@ class StatusBar(QWidget):
             "degraded": "Degradado",
             "error": "Erro",
             "idle": "Ocioso",
-        }.get(state, "Idle")
+        }.get(state, "Ocioso")
         self._summary.setText(
-            f'{cams} · {avg:.0f} fps avg · <span style="color:{color}">●</span> {label}'
+            f'{cams} · {avg:.0f} FPS médios · <span style="color:{color}">●</span> {label}'
         )
         self._summary.setTextFormat(Qt.TextFormat.RichText)
 
     def _refresh_metrics(self) -> None:
         m = _safe(lambda: self._client.systemMetrics(), {}) or {}
         if not bool(m.get("available", False)):
-            self._metrics.setText("CPU -- · System Mem -- · App -- · App Mem --")
+            self._metrics.setText("CPU -- · Memória do sistema -- · Aplicativo -- · Memória do app --")
             return
         self._metrics.setText(
             f"CPU {float(m.get('cpu_percent', 0.0)):.0f}% · "
-            f"System Mem {float(m.get('mem_percent', 0.0)):.0f}% · "
+            f"Memória do sistema {float(m.get('mem_percent', 0.0)):.0f}% · "
             f"App {float(m.get('app_cpu_percent', 0.0)):.1f}% · "
-            f"App Mem {float(m.get('app_mem_percent', 0.0)):.1f}%"
+            f"Memória do app {float(m.get('app_mem_percent', 0.0)):.1f}%"
         )
 
     def _aggregate(self) -> tuple[int, float, str]:
