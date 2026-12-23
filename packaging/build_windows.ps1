@@ -1,6 +1,6 @@
-# build_windows.ps1 - build AutoPTZ for Windows x64 with PyInstaller.
+# build_windows.ps1 - build WITA CAM for Windows x64 with PyInstaller.
 #
-# Produces dist\AutoPTZ\AutoPTZ.exe (onedir).  Set -OneFile for a single exe.
+# Produces dist\WITA CAM\WITA CAM.exe (onedir).  Set -OneFile for a single exe.
 # DirectML is the DEFAULT inference EP on Windows (works on any DX12 GPU with no
 # CUDA install); see the CUDA/TensorRT note at the bottom for the NVIDIA variant.
 #
@@ -26,7 +26,7 @@ Set-Location $Root
 if ($env:VENV) { $Venv = $env:VENV } else { $Venv = ".venv" }
 $Py = Join-Path $Venv "Scripts\python.exe"
 
-Write-Host "==> AutoPTZ Windows build"
+Write-Host "==> WITA CAM Windows build"
 Write-Host "    repo: $Root"
 Write-Host "    venv: $Venv"
 
@@ -45,6 +45,7 @@ if (-not $SkipInstall) {
     }
     Write-Host "==> Installing dependencies (accelerator=$Accelerator)"
     & $Py tools\install.py --upgrade-pip --packaging --editable --accelerator $Accelerator
+    if ($LASTEXITCODE -ne 0) { throw "Dependency installation failed (exit code $LASTEXITCODE)." }
 } else {
     Write-Host "==> -SkipInstall - using existing venv as-is"
 }
@@ -79,11 +80,12 @@ if ($OneFile) { $env:ONEFILE = "1" } else { $env:ONEFILE = "0" }
 
 Write-Host "==> Running PyInstaller (ONEFILE=$($env:ONEFILE))"
 & $Py -m PyInstaller packaging\autoptz.spec --noconfirm
+if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed (exit code $LASTEXITCODE)." }
 
 if ($OneFile) {
-    $Out = "dist\AutoPTZ.exe"
+    $Out = "dist\WITA CAM.exe"
 } else {
-    $Out = "dist\AutoPTZ\AutoPTZ.exe"
+    $Out = "dist\WITA CAM\WITA CAM.exe"
 }
 
 if (-not (Test-Path $Out)) {
@@ -94,7 +96,7 @@ Write-Host "==> Built $Out"
 
 # -- 6. (optional) Inno Setup installer ---------------------------------------
 # MakeInstaller (or $env:MAKE_INSTALLER=1) compiles the onedir bundle into
-# dist\AutoPTZ-<version>-windows-x64-setup.exe when iscc.exe (Inno Setup 6) is on
+# dist\WITA CAM-<version>-windows-x64-setup.exe when iscc.exe (Inno Setup 6) is on
 # PATH. The release workflow installs Inno Setup and sets this. Skipped for
 # -OneFile (the installer packages the onedir tree).
 $MakeInstaller = $env:MAKE_INSTALLER -eq "1"
@@ -106,7 +108,7 @@ if (-not $OneFile -and $MakeInstaller) {
         $Ver = (& $Py -c "import autoptz; print(autoptz.__version__)").Trim()
         Write-Host "==> Compiling Inno Setup installer (v$Ver)"
         & $Iscc.Source "/DMyAppVersion=$Ver" "packaging\autoptz.iss"
-        $Installer = "dist\AutoPTZ-$Ver-windows-x64-setup.exe"
+        $Installer = "dist\WITA-CAM-$Ver-windows-x64-setup.exe"
         if (Test-Path $Installer) { Write-Host "==> Built $Installer" }
         else { Write-Error "Inno Setup did not produce $Installer"; exit 1 }
     }
@@ -122,8 +124,8 @@ if (-not $OneFile -and $MakeInstaller) {
 
  1) Sign the exe (and, for onedir, the folder) with a timestamp:
       signtool sign /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 ^
-        /a dist\AutoPTZ\AutoPTZ.exe
-      signtool verify /pa /v dist\AutoPTZ\AutoPTZ.exe
+        /a dist\WITA CAM\WITA CAM.exe
+      signtool verify /pa /v dist\WITA CAM\WITA CAM.exe
 
  2) (Optional) Build an installer with Inno Setup or WiX, then sign the
     installer the same way.
