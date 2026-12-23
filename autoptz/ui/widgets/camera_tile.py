@@ -1656,24 +1656,24 @@ class CameraTile(QWidget):
             click_pos = QPointF(event.pos())
             current_target = bool(hit_is_target or self._is_current_track_target(int(track_id)))
             menu.addAction(
-                "Save Face / Name Person…",
+                "Salvar rosto / identificar pessoa…",
                 lambda tid=int(track_id), p=click_pos: self._open_assign_dialog(tid, p),
             )
             payload = self._target_payload_for_track(int(track_id))
             if current_target:
                 if tracking:
-                    menu.addAction("Stop Tracking", self._on_stop_clicked)
-                    menu.addAction("Clear", self._on_clear_clicked)
+                    menu.addAction("Parar rastreamento", self._on_stop_clicked)
+                    menu.addAction("Limpar alvo", self._on_clear_clicked)
                 else:
-                    menu.addAction("Track", self._on_follow_clicked)
+                    menu.addAction("Rastrear", self._on_follow_clicked)
                     menu.addAction("Clear", self._on_clear_clicked)
             else:
                 menu.addAction(
-                    "Set Target",
+                    "Selecionar como alvo",
                     lambda p=payload: self._right_click_set_target(p, track=False),
                 )
                 menu.addAction(
-                    "Set Target and Track",
+                    "Selecionar e iniciar rastreamento",
                     lambda p=payload: self._right_click_set_target(p, track=True),
                 )
             menu.addSeparator()
@@ -1685,8 +1685,8 @@ class CameraTile(QWidget):
             menu.addAction("Track", self._on_follow_clicked)
             menu.addAction("Clear", self._on_clear_clicked)
             menu.addSeparator()
-        menu.addAction("Rename…", lambda: self.renameRequested.emit(self.camera_id))
-        menu.addAction("Camera Info", lambda: self.infoRequested.emit(self.camera_id))
+        menu.addAction("Renomear câmera…", lambda: self.renameRequested.emit(self.camera_id))
+        menu.addAction("Informações da câmera", lambda: self.infoRequested.emit(self.camera_id))
         menu.addSeparator()
         remove = menu.addAction("Remove Camera")
         remove.triggered.connect(lambda: self._client.removeCamera(self.camera_id))
