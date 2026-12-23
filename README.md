@@ -1,7 +1,5 @@
 <div align="center">
 
-<img src="autoptz/assets/AutoPTZLogo.png" alt="WITA CAM — projeto derivado do AutoPTZ" width="140" />
-
 # WITA CAM
 
 **Cameraman virtual para câmeras PTZ — selecione o pregador e deixe o sistema acompanhar sua movimentação automaticamente, com processamento local.**
@@ -31,15 +29,11 @@ dispositivo estiver indisponível (mantendo a pré-visualização sempre que pos
 - **Processamento local** — ONNX Runtime seleciona o melhor acelerador disponível
   (Apple CoreML, NVIDIA TensorRT/CUDA, Windows DirectML, Intel OpenVINO ou CPU)
   com ajustes específicos por plataforma. Consulte a documentação de desempenho.
-
 - **Protocolos PTZ** — VISCA por USB, VISCA por IP, ONVIF e NDI.
-
-
-
 
 ## Iniciar a partir do código-fonte
 
-Requer **Python 3.12 ou superior**.
+Requer **Python 3.12 ou superior**. O WITA CAM mantém atualmente o pacote Python `autoptz` da base original para preservar compatibilidade durante esta fase de desenvolvimento.
 
 ```bash
 git clone -b wita-cam/development https://github.com/walmenteodoro4-create/autoptz.git
@@ -101,8 +95,8 @@ para seu sistema, a página de versões será aberta.
 | [Solução de problemas](docs/troubleshooting.md) | Problemas comuns de detecção, câmera e desempenho. |
 | [Contribuição](CONTRIBUTING.md) | Ambiente de desenvolvimento, verificações e branches. |
 
-## Licença e modelos
+## Origem, licença e modelos
 
-O projeto-base AutoPTZ é licenciado sob GNU Affero General Public License v3.0. Como obra derivada, o WITA CAM deve preservar os termos da licença. Consulte
+O WITA CAM é um projeto derivado do [AutoPTZ](https://github.com/AutoPTZ/autoptz), de Stevenson Chittumuri. O projeto-base é licenciado sob GNU Affero General Public License v3.0. Como obra derivada, o WITA CAM preserva os avisos e deve cumprir os termos dessa licença. Consulte
 [LICENSE.md](LICENSE.md) e [NOTICE.md](NOTICE.md) para avisos de modelos e
 dependências opcionais de terceiros.
