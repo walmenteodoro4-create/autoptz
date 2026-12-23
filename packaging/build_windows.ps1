@@ -54,15 +54,19 @@ if (-not $SkipInstall) {
     Write-Host "==> -SkipInstall - using existing venv as-is"
 }
 
-# -- 3. pre-fetch detector, pose, and face models so they ship inside the app --
-# Bundling the YOLO11 ONNX + pose ONNX + InsightFace pack into autoptz\models
-# makes detection and face enrollment work on first launch with no download /
-# network / setup. Best-effort: detector/pose can still download on demand; a
-# missing face pack is reported in the Services panel as a warning.
+# -- 3. pre-fetch detector, pose, face, and OSNet ReID models -----------------
+# OSNet is mandatory: it is bundled and CPU-load-tested here so target recovery
+# never depends on an internet download on the church computer. Detector/pose
+# and face assets are also prepared for offline first launch.
 Write-Host "==> Pre-fetching models into autoptz\models (bundled, zero-setup)"
 & $Py -m tools.fetch_models --cache-dir autoptz\models
 if ($LASTEXITCODE -ne 0) {
     Write-Error "Model pre-fetch failed. Stopping the build to avoid producing an incomplete/offline-unusable WITA CAM package."
+    exit 1
+}
+$ReIDModel = "autoptz\models\osnet_x0_25_msmt17.pt"
+if (-not (Test-Path $ReIDModel) -or (Get-Item $ReIDModel).Length -lt 1000000) {
+    Write-Error "The required OSNet ReID checkpoint was not prepared correctly. Stopping the build."
     exit 1
 }
 $DefaultDetector = "autoptz\models\yolo11n.onnx"
