@@ -49,7 +49,7 @@ def _tracking_enabled(rec: Any | None) -> bool:
 
 
 def _format_target_button_label(label: str) -> str:
-    return f"Track: {label or 'Anyone'} ▾"
+    return f"Alvo: {label or 'Qualquer pessoa'} ▾"
 
 
 def _context_menu_action_labels(
