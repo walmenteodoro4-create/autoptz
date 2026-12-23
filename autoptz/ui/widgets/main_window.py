@@ -114,7 +114,7 @@ class MainWindow(QMainWindow):
         self._ndi_scanning = False
         self._ndi_task: _ScanTask | None = None
 
-        self.setWindowTitle("AutoPTZ")
+        self.setWindowTitle("WITA CAM")
         self.setDockNestingEnabled(True)
         self.resize(1320, 820)
 
@@ -264,16 +264,16 @@ class MainWindow(QMainWindow):
             self._logs = QLabel("Logs unavailable")
 
         specs = [
-            ("properties", "Properties", self._properties, Qt.DockWidgetArea.LeftDockWidgetArea),
+            ("properties", "Configurações", self._properties, Qt.DockWidgetArea.LeftDockWidgetArea),
             (
                 "camera_info",
-                "Camera Info",
+                "Informações da câmera",
                 self._camera_info,
                 Qt.DockWidgetArea.RightDockWidgetArea,
             ),
-            ("people", "People", self._people, Qt.DockWidgetArea.RightDockWidgetArea),
-            ("services", "Services", self._services, Qt.DockWidgetArea.RightDockWidgetArea),
-            ("logs", "Logs", self._logs, Qt.DockWidgetArea.BottomDockWidgetArea),
+            ("people", "Pessoas", self._people, Qt.DockWidgetArea.RightDockWidgetArea),
+            ("services", "Serviços", self._services, Qt.DockWidgetArea.RightDockWidgetArea),
+            ("logs", "Registros", self._logs, Qt.DockWidgetArea.BottomDockWidgetArea),
         ]
         for key, title, widget, area in specs:
             dock = QDockWidget(title, self)
@@ -366,28 +366,28 @@ class MainWindow(QMainWindow):
     def _build_menus(self) -> None:
         bar = self.menuBar()
 
-        engine = bar.addMenu("&Engine")
+        engine = bar.addMenu("&Motor")
         engine.setToolTipsVisible(True)
         # Keep the tracking-stop action's enabled state honest as cameras come
         # and go, not only on engine start/stop.
         engine.aboutToShow.connect(self._refresh_engine_state)
         self._act_start = _action(
             self,
-            "Start",
+            "Iniciar",
             self._client.userStartEngine,
             "Ctrl+E",
             "Start the detection/tracking engine and open all enabled cameras.",
         )
         self._act_stop = _action(
             self,
-            "Stop",
+            "Parar",
             self._client.userStopEngine,
             "Ctrl+Shift+E",
             "Stop the engine and release all cameras.",
         )
         self._act_restart = _action(
             self,
-            "Restart",
+            "Reiniciar",
             self._client.restartEngine,
             "Ctrl+Shift+R",
             "Restart the engine — re-applies model and execution-provider settings.",
@@ -399,7 +399,7 @@ class MainWindow(QMainWindow):
         engine.addAction(
             _action(
                 self,
-                "Models...",
+                "Modelos...",
                 self._open_model_manager,
                 tip=(
                     "Open model setup with selectable detector/pose models, "
@@ -410,7 +410,7 @@ class MainWindow(QMainWindow):
         engine.addSeparator()
         self._act_stop_tracking = _action(
             self,
-            "Stop All Tracking",
+            "Parar todos os rastreamentos",
             self._stop_all_tracking,
             "Ctrl+Shift+T",
             "Turn off person tracking on every camera at once. Cameras keep "
@@ -421,14 +421,14 @@ class MainWindow(QMainWindow):
         # Cameras — rebuilt on open so device checks stay live.  Populated once
         # now so the native (macOS) menu bar shows it instead of hiding an empty
         # menu.
-        self._cameras_menu = bar.addMenu("&Cameras")
+        self._cameras_menu = bar.addMenu("&Câmeras")
         self._cameras_menu.aboutToShow.connect(
             lambda: self._populate_cameras_menu(self._cameras_menu)
         )
         self._populate_cameras_menu(self._cameras_menu)
 
-        view = bar.addMenu("&View")
-        appearance = view.addMenu("Appearance")
+        view = bar.addMenu("&Exibir")
+        appearance = view.addMenu("Aparência")
         appearance.setToolTipsVisible(True)
         group = QActionGroup(self)
         group.setExclusive(True)
@@ -438,7 +438,7 @@ class MainWindow(QMainWindow):
             "dark": "Dark broadcast palette (easiest on the eyes).",
             "light": "Light palette for bright rooms.",
         }
-        for mode, label in (("system", "System"), ("dark", "Dark"), ("light", "Light")):
+        for mode, label in (("system", "Sistema"), ("dark", "Escuro"), ("light", "Claro")):
             act = QAction(label, self, checkable=True)
             act.setChecked(mode == current)
             act.setToolTip(tips[mode])
@@ -449,16 +449,16 @@ class MainWindow(QMainWindow):
         self._build_scale_menu(view)
 
         view.addSeparator()
-        overlays = view.addMenu("Overlays")
+        overlays = view.addMenu("Sobreposições")
         overlays.setToolTipsVisible(True)
         cur = _safe(lambda: self._client.overlays(), {}) or {}
         for key, label, tip in (
-            ("detection", "Detection boxes", "Show a box around every detected person."),
-            ("faces", "Face boxes", "Show face-recognition boxes with the matched name."),
-            ("pose", "Pose skeleton", "Draw the tracked person's body skeleton."),
+            ("detection", "Caixas de detecção", "Show a box around every detected person."),
+            ("faces", "Caixas de rosto", "Show face-recognition boxes with the matched name."),
+            ("pose", "Esqueleto corporal", "Draw the tracked person's body skeleton."),
             (
                 "prediction",
-                "Motion prediction",
+                "Previsão de movimento",
                 "Debug overlay: draw the target prediction ghost/lead indicator.",
             ),
         ):
@@ -470,13 +470,13 @@ class MainWindow(QMainWindow):
 
         # Quick collapse/expand of the two side panels (mirrored on the status bar).
         view.addSeparator()
-        self._act_toggle_left = QAction("Show Left Panel", self, checkable=True)
+        self._act_toggle_left = QAction("Mostrar painel esquerdo", self, checkable=True)
         self._act_toggle_left.setShortcut("Ctrl+Alt+[")
         self._act_toggle_left.setToolTip("Show or hide the left Properties panel.")
         self._act_toggle_left.setStatusTip(self._act_toggle_left.toolTip())
         self._act_toggle_left.toggled.connect(self._set_left_panel_visible)
         view.addAction(self._act_toggle_left)
-        self._act_toggle_right = QAction("Show Right Panel", self, checkable=True)
+        self._act_toggle_right = QAction("Mostrar painel direito", self, checkable=True)
         self._act_toggle_right.setShortcut("Ctrl+Alt+]")
         self._act_toggle_right.setToolTip(
             "Show or hide the right Camera Info / People / Services panel."
@@ -488,7 +488,7 @@ class MainWindow(QMainWindow):
         # Panels (dock toggles) and Layouts are view concerns, so they live under
         # View rather than as separate top-level menus.
         view.addSeparator()
-        panels = view.addMenu("Panels")
+        panels = view.addMenu("Painéis")
         for key in ("properties", "camera_info", "people", "services", "logs"):
             panels.addAction(self._docks[key].toggleViewAction())
 
@@ -496,19 +496,19 @@ class MainWindow(QMainWindow):
         self._layouts_menu.setToolTipsVisible(True)
         self._layouts_menu.aboutToShow.connect(self._populate_layouts_menu)
 
-        helpm = bar.addMenu("&Help")
-        updates = helpm.addMenu("Updates")
+        helpm = bar.addMenu("A&juda")
+        updates = helpm.addMenu("Atualizações")
         updates.setToolTipsVisible(True)
         updates.addAction(
             _action(
                 self,
-                "Check Now…",
+                "Verificar agora…",
                 self._updates.check_now,
                 tip="Check GitHub for a newer AutoPTZ release.",
             )
         )
         updates.addSeparator()
-        self._act_auto_check = QAction("Check Automatically on Startup", self, checkable=True)
+        self._act_auto_check = QAction("Verificar automaticamente ao iniciar", self, checkable=True)
         self._act_auto_check.setChecked(self._updates.auto_check_enabled)
         self._act_auto_check.setToolTip(
             "Check GitHub for a newer release once a day when AutoPTZ starts."
@@ -516,7 +516,7 @@ class MainWindow(QMainWindow):
         self._act_auto_check.setStatusTip(self._act_auto_check.toolTip())
         self._act_auto_check.toggled.connect(self._updates.set_auto_check)
         updates.addAction(self._act_auto_check)
-        self._act_prereleases = QAction("Include Pre-release (Beta) Updates", self, checkable=True)
+        self._act_prereleases = QAction("Incluir versões beta", self, checkable=True)
         self._act_prereleases.setChecked(self._updates.include_prereleases)
         self._act_prereleases.setToolTip(
             "Also offer beta / release-candidate builds when checking for updates."
@@ -528,14 +528,14 @@ class MainWindow(QMainWindow):
         helpm.addAction(
             _action(
                 self,
-                "Run AutoPTZ Mark…",
+                "Executar teste de desempenho…",
                 self._start_mark,
                 tip="Benchmark this machine with simulated cameras (3DMark-style).",
             )
         )
         self._act_experimental = _action(
             self,
-            "Experimental Features…",
+            "Recursos experimentais…",
             self._open_experimental_features,
             tip=(
                 "Turn optional engine features on or off (e.g. the shared "
@@ -543,7 +543,7 @@ class MainWindow(QMainWindow):
             ),
         )
         helpm.addAction(self._act_experimental)
-        helpm.addAction(_action(self, "About AutoPTZ", self._show_about))
+        helpm.addAction(_action(self, "Sobre o WITA CAM", self._show_about))
 
     def _build_scale_menu(self, view: QMenu) -> None:
         """View → UI Scale: discrete steps + Zoom In/Out/Reset shortcuts."""
