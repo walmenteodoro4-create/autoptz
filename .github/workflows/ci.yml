@@ -57,6 +57,11 @@ jobs:
       - name: Install dependencies
         run: python tools/install.py --ci --dev --editable
 
+      - name: Download and load OSNet ReID checkpoint (Windows offline-bundle gate)
+        if: matrix.os == 'windows-latest'
+        run: |
+          python -c "import logging; from pathlib import Path; from tools.fetch_models import ensure_reid_model; raise SystemExit(0 if ensure_reid_model(Path('autoptz/models'), logging.getLogger('reid-ci')) else 1)"
+
       - name: Lint (ruff)
         if: matrix.os == 'ubuntu-latest'
         run: ruff check autoptz/ tests/ tools/
