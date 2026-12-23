@@ -809,12 +809,15 @@ class MainWindow(QMainWindow):
         if ctx is None:
             return
         dlg, on_done, _task = ctx
-        self._scan_ctx = None
+        # Keep the QObject alive until its worker-thread run() has returned;
+        # dropping the final reference inside done.emit() can delete the C++
+        # object while the signal is still being emitted.
         dlg.close()
         try:
             on_done(result or [])
         except Exception:  # noqa: BLE001
             log.debug("scan completion handler failed", exc_info=True)
+        QTimer.singleShot(0, lambda: setattr(self, "_scan_ctx", None))
 
     def _rescan_usb(self) -> None:
         # Re-probe USB devices off the GUI thread (it opens VideoCapture handles
@@ -841,8 +844,9 @@ class MainWindow(QMainWindow):
 
     def _on_usb_refresh(self, devices: list) -> None:
         self._usb_scanning = False
-        self._usb_task = None
         self._usb_devices_cache = devices or []
+        # Defer releasing the QObject until _ScanTask.run() has left done.emit().
+        QTimer.singleShot(0, lambda: setattr(self, "_usb_task", None))
 
     def _toggle_ndi_camera(self, src: dict, checked: bool) -> None:
         uri = str(src.get("uri", ""))
@@ -870,8 +874,9 @@ class MainWindow(QMainWindow):
 
     def _on_ndi_refresh(self, sources: list) -> None:
         self._ndi_scanning = False
-        self._ndi_task = None
         self._ndi_sources_cache = sources or []
+        # Defer releasing the QObject until _ScanTask.run() has left done.emit().
+        QTimer.singleShot(0, lambda: setattr(self, "_ndi_task", None))
 
     def _rescan_ndi(self) -> None:
         """User-triggered NDI rescan with a visible busy indicator."""
