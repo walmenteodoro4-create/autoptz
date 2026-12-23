@@ -83,7 +83,7 @@ class RegisterPersonDialog(QDialog):
         self._client = client
         self._identity_id = identity_id
         self._register = register
-        self.setWindowTitle("Register Person" if register else "Change Photo")
+        self.setWindowTitle("Cadastrar pessoa" if register else "Alterar foto")
         self.setModal(True)
 
         col = QVBoxLayout(self)
@@ -91,21 +91,21 @@ class RegisterPersonDialog(QDialog):
         col.setSpacing(12)
 
         col.addWidget(
-            QLabel("Choose a profile photo" + (" and name this person:" if register else ":"))
+            QLabel("Escolha uma foto de perfil" + (" e informe o nome desta pessoa:" if register else ":"))
         )
         self._strip = _PhotoStrip(photo_uris, name)
         col.addWidget(self._strip)
 
         self._name = QLineEdit(name)
         if register:
-            self._name.setPlaceholderText("Name…")
+            self._name.setPlaceholderText("Nome…")
             col.addWidget(self._name)
 
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Cancel | QDialogButtonBox.StandardButton.Ok
         )
         ok = buttons.button(QDialogButtonBox.StandardButton.Ok)
-        ok.setText("Register" if register else "Set Photo")
+        ok.setText("Cadastrar" if register else "Definir foto")
         ok.setProperty("accent", True)
         # Reasonable, consistent button sizing (not stretched, not cramped).
         ok.setMinimumWidth(96)
