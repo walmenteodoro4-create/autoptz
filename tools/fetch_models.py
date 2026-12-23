@@ -13,8 +13,8 @@ app-data ``…/AutoPTZ/models`` dir (the same dir
 pre-downloads the face-recognition pack (insightface ``buffalo_l``) into the
 insightface cache so face enrolment works when later run OFFLINE — the fix for
 "faces never save on an offline first-run".  Skip the face step with
-``--detector-only``.  ReID (boxmot) weights use their upstream cache and are not
-fetched here.
+``--detector-only``. The OSNet ReID checkpoint is downloaded into the same
+model directory and CPU-load-tested before this command reports success.
 
 Exit code 0 only when at least one detector ONNX and the OSNet ReID checkpoint
 are available and OSNet loads successfully. Pose and face models are optional.
