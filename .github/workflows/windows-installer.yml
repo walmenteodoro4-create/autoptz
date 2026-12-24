@@ -5,11 +5,13 @@ on:
     branches: ["wita-cam/development"]
     paths:
       - ".github/workflows/windows-installer.yml"
+      - ".github/workflows/ci.yml"
       - "autoptz/**"
       - "packaging/**"
       - "requirements/**"
       - "tools/**"
       - "pyproject.toml"
+  workflow_dispatch:
 
 permissions:
   contents: read
