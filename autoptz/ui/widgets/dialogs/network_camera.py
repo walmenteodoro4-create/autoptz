@@ -1,4 +1,4 @@
-"""NetworkCameraDialog — add an RTSP/ONVIF camera (single native title).
+"""NetworkCameraDialog — add an RTSP/ONVIF/HTTP-MJPEG camera (single native title).
 
 One title (the window title), a protocol toggle, connection fields, a live URI
 preview, and validation.  On accept it calls ``EngineClient.addCamera(uri, name)``.
@@ -21,11 +21,11 @@ from PySide6.QtWidgets import (
 
 from autoptz.ui import theme as T
 
-_DEFAULT_PORT = {"RTSP": 554, "ONVIF": 80}
+_DEFAULT_PORT = {"RTSP": 554, "ONVIF": 80, "HTTP/MJPEG": 8080}
 
 
 class NetworkCameraDialog(QDialog):
-    """Build an RTSP/ONVIF stream URI and add it as a camera."""
+    """Build an RTSP, ONVIF, or HTTP/MJPEG stream URI and add it as a camera."""
 
     def __init__(self, client: Any, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -43,7 +43,7 @@ class NetworkCameraDialog(QDialog):
         form.setVerticalSpacing(8)
 
         self._protocol = QComboBox()
-        self._protocol.addItems(["RTSP", "ONVIF"])
+        self._protocol.addItems(["RTSP", "ONVIF", "HTTP/MJPEG"])
         self._protocol.currentTextChanged.connect(self._on_protocol)
         form.addRow("Protocol", self._protocol)
 
@@ -53,7 +53,7 @@ class NetworkCameraDialog(QDialog):
         self._port = QLineEdit(str(_DEFAULT_PORT["RTSP"]))
         form.addRow("Port", self._port)
         self._path = QLineEdit()
-        self._path.setPlaceholderText("/stream1")
+        self._path.setPlaceholderText("/video")
         form.addRow("Stream path", self._path)
         self._user = QLineEdit()
         form.addRow("Username", self._user)
@@ -91,8 +91,9 @@ class NetworkCameraDialog(QDialog):
 
     def _on_protocol(self, proto: str) -> None:
         self._port.setText(str(_DEFAULT_PORT.get(proto, 554)))
-        is_rtsp = proto == "RTSP"
-        self._path.setEnabled(is_rtsp)
+        is_stream = proto in ("RTSP", "HTTP/MJPEG")
+        self._path.setEnabled(is_stream)
+        self._path.setPlaceholderText("/video" if proto == "HTTP/MJPEG" else "/stream1")
         self._update_preview()
 
     def _build_uri(self) -> str:
@@ -102,8 +103,8 @@ class NetworkCameraDialog(QDialog):
         user = self._user.text().strip()
         pw = self._password.text()
         auth = f"{user}:{pw}@" if user else ""
-        scheme = "rtsp" if proto == "rtsp" else "onvif"
-        path = self._path.text().strip() if scheme == "rtsp" else ""
+        scheme = {"rtsp": "rtsp", "onvif": "onvif", "http/mjpeg": "http"}[proto]
+        path = self._path.text().strip() if proto in ("rtsp", "http/mjpeg") else ""
         if path and not path.startswith("/"):
             path = "/" + path
         portpart = f":{port}" if port else ""
