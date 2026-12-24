@@ -680,7 +680,10 @@ class EngineClient(QObject):
         name = display_name.strip() or source_uri
 
         source_type: str = "usb"
-        if source_uri.startswith("rtsp://") or source_uri.startswith("rtsps://"):
+        if source_uri.startswith(("rtsp://", "rtsps://", "http://", "https://")):
+            # HTTP/MJPEG sources (e.g. Android IP Webcam /video) share the
+            # network-stream capture adapter; the adapter selects FFmpeg/OpenCV
+            # according to the URL scheme.
             source_type = "rtsp"
         elif source_uri.startswith("onvif://"):
             source_type = "onvif"
