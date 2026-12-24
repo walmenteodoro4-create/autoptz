@@ -780,6 +780,10 @@ class RTSPAdapter(SourceAdapter):
         self._cap: cv2.VideoCapture | None = None  # cv2 fallback
 
     def _open(self) -> bool:
+        # HTTP/MJPEG endpoints (for example Android IP Webcam at /video) are
+        # handled by OpenCV/FFmpeg. RTSP-specific PyAV options do not apply.
+        if self._url.lower().startswith(("http://", "https://")):
+            return self._open_cv()
         if _probe_av():
             return self._open_av()
         return self._open_cv()
