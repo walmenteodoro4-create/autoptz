@@ -88,9 +88,23 @@ class ONVIFPTZBackend(PTZBackend):
             matching = [p for p in profiles if p.token == profile]
             if not matching:
                 raise ValueError(f"ONVIF profile {profile!r} not found")
-            self._profile_token: str = matching[0].token
+            selected_profile = matching[0]
+            self._profile_token: str = selected_profile.token
         else:
-            self._profile_token = profiles[0].token
+            selected_profile = profiles[0]
+            self._profile_token = selected_profile.token
+
+        # Imaging is optional in ONVIF: cameras that omit it remain fully usable
+        # for pan/tilt/zoom, but the autofocus control stays unavailable.
+        self._imaging = None
+        self._video_source_token: str | None = None
+        try:
+            self._imaging = cam.create_imaging_service()
+            source_cfg = getattr(selected_profile, "VideoSourceConfiguration", None)
+            self._video_source_token = getattr(source_cfg, "SourceToken", None)
+        except Exception:
+            log.debug("ONVIF Imaging service unavailable", exc_info=True)
+            self._imaging = None
 
         # Probe capabilities
         try:
@@ -206,6 +220,24 @@ class ONVIFPTZBackend(PTZBackend):
     def osd_menu(self) -> None:
         """ONVIF has no standard OSD-menu operation — safe no-op."""
         log.debug("ONVIF backend has no OSD-menu command; ignoring osd_menu()")
+
+    def set_autofocus(self, enabled: bool) -> bool:
+        """Set ONVIF Imaging Focus.AutoFocusMode when the camera exposes it."""
+        if self._imaging is None or not self._video_source_token:
+            return False
+        try:
+            request = self._imaging.create_type("SetImagingSettings")
+            request.VideoSourceToken = self._video_source_token
+            request.ImagingSettings = {
+                "Focus": {"AutoFocusMode": "AUTO" if enabled else "MANUAL"}
+            }
+            request.ForcePersistence = True
+            self._imaging.SetImagingSettings(request)
+            log.info("ONVIF camera autofocus set to %s", "AUTO" if enabled else "MANUAL")
+            return True
+        except Exception as exc:
+            self._log_transport_error("set_autofocus", exc)
+            return False
 
     def close(self) -> None:
         try:
