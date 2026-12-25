@@ -185,7 +185,7 @@ class ViscaUSBBackend(PTZBackend):
     def set_autofocus(self, enabled: bool) -> bool:
         """Set VISCA lens focus mode (continuous auto or manual)."""
         self._send(visca_focus_mode_cmd(bool(enabled)))
-        return True
+        return bool(self._connected)
 
     def close(self) -> None:
         try:
