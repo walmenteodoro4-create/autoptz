@@ -727,6 +727,24 @@ class PropertiesPanel(QWidget):
                 ),
             ),
         )
+        self._auto_focus = QCheckBox("Foco automático da câmera")
+        self._auto_focus.setToolTip(
+            "Ativa o foco contínuo da lente quando a câmera oferece esse comando "
+            "pelo protocolo ONVIF Imaging ou VISCA. Câmeras sem suporte ignoram "
+            "a opção com segurança."
+        )
+        self._auto_focus.toggled.connect(self._schedule)
+        pf.addRow(
+            "",
+            _with_chip(
+                self._auto_focus,
+                HelpBadge(
+                    "A câmera mantém o pregador em foco usando o autofocus interno "
+                    "da própria lente. Requer suporte de foco pelo ONVIF Imaging ou "
+                    "VISCA; USB/UVC e NDI não recebem comandos de foco por esta opção."
+                ),
+            ),
+        )
         self._ndi_out = QCheckBox("Saída NDI (outros computadores)")
         self._ndi_out.setToolTip(
             "Publish the framed feed as an NDI source on your network, so any "
@@ -1303,6 +1321,8 @@ class PropertiesPanel(QWidget):
             self._ptz_baud.setCurrentText(str(pz.get("baud", 9600)))
             self._auto_zoom.setChecked(bool(pz.get("auto_zoom", False)))
             self._auto_zoom.setEnabled(not is_center_stage)
+            self._auto_focus.setChecked(bool(pz.get("auto_focus", False)))
+            self._auto_focus.setEnabled(not is_center_stage)
             self._vcam_out.setChecked(bool(pz.get("vcam_out", False)))
             self._ndi_out.setChecked(bool(pz.get("ndi_out", False)))
             self._refresh_presets()
@@ -1381,6 +1401,7 @@ class PropertiesPanel(QWidget):
         """Center Stage overrides the transport — grey the Advanced backend picker."""
         self._backend.setEnabled(not on)
         self._auto_zoom.setEnabled(not on)
+        self._auto_focus.setEnabled(not on)
         self._schedule()
 
     def _refresh_cost_chips(self) -> None:
@@ -1428,6 +1449,7 @@ class PropertiesPanel(QWidget):
         except (TypeError, ValueError):
             cfg["ptz"]["baud"] = 9600
         cfg["ptz"]["auto_zoom"] = self._auto_zoom.isChecked()
+        cfg["ptz"]["auto_focus"] = self._auto_focus.isChecked()
         cfg["ptz"]["vcam_out"] = self._vcam_out.isChecked()
         cfg["ptz"]["ndi_out"] = self._ndi_out.isChecked()
         cfg["ptz"]["zoom_framing"] = framing
