@@ -121,7 +121,6 @@ def visca_focus_mode_cmd(autofocus: bool) -> bytes:
     return bytes([0x81, 0x01, 0x04, 0x38, 0x02 if autofocus else 0x03, 0xFF])
 
 
-
 def visca_pantilt_cmd(pan: float, tilt: float) -> bytes:
     """Build an 81 01 06 01 VV WW PP QQ FF pan/tilt drive command.
 
