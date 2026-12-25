@@ -229,7 +229,9 @@ class ONVIFPTZBackend(PTZBackend):
             request = self._imaging.create_type("SetImagingSettings")
             request.VideoSourceToken = self._video_source_token
             request.ImagingSettings = {
-                "Focus": {"AutoFocusMode": "AUTO" if enabled else "MANUAL"}
+                "Focus": {
+                    "AutoFocusMode": "AUTO" if enabled else "MANUAL"
+                }
             }
             request.ForcePersistence = True
             self._imaging.SetImagingSettings(request)
