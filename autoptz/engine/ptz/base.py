@@ -95,6 +95,13 @@ class PTZBackend(ABC):
         """
         return None
 
+    def set_autofocus(self, enabled: bool) -> bool:
+        """Enable/disable lens autofocus when the transport supports it.
+
+        Returns False by default so unsupported cameras fail safely.
+        """
+        return False
+
     @abstractmethod
     def close(self) -> None:
         """Release hardware resources.  No further calls allowed after this."""
@@ -108,6 +115,11 @@ class PTZBackend(ABC):
 
 
 # ── VISCA byte helpers (used by visca_usb + visca_ip) ─────────────────────────
+
+def visca_focus_mode_cmd(autofocus: bool) -> bytes:
+    """Select continuous auto focus (True) or manual focus (False)."""
+    return bytes([0x81, 0x01, 0x04, 0x38, 0x02 if autofocus else 0x03, 0xFF])
+
 
 
 def visca_pantilt_cmd(pan: float, tilt: float) -> bytes:
