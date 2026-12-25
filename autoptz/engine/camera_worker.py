@@ -1233,6 +1233,7 @@ class CameraWorker:
             prev_mode = getattr(self.config.tracking, "tracking_mode", "stable")
             prev_backend = getattr(self.config.ptz, "backend", "")
             prev_addr = getattr(self.config.ptz, "address", "")
+            prev_auto_focus = bool(getattr(self.config.ptz, "auto_focus", False))
             self.config = payload
             # Rebuild the PTZ backend live when the transport changes — e.g. toggling
             # Center Stage flips backend to/from "digital". Without this the digital
@@ -1242,6 +1243,8 @@ class CameraWorker:
             new_addr = getattr(payload.ptz, "address", "")
             if new_backend != prev_backend or new_addr != prev_addr:
                 self._rebuild_ptz_backend()
+            elif bool(getattr(payload.ptz, "auto_focus", False)) != prev_auto_focus:
+                self._set_ptz_autofocus(bool(getattr(payload.ptz, "auto_focus", False)))
             # Apply an fps change from a full-config push live too, so the UI's
             # fps slider takes effect whether it routes through updateCameraConfig
             # or the dedicated setTargetFps slot.
@@ -3993,6 +3996,8 @@ class CameraWorker:
                 coast_window_ms=int(self.config.tracking.coast_window_ms),
             )
             self._ptz_owned = True
+            if bool(getattr(self.config.ptz, "auto_focus", False)):
+                self._set_ptz_autofocus(True)
             log.info(
                 "camera_id=%s PTZ control active (%s)", self.camera_id, self.config.ptz.backend
             )
@@ -4002,6 +4007,28 @@ class CameraWorker:
             )
             self._ptz = None
             self._ptz_backend = None
+
+    def _set_ptz_autofocus(self, enabled: bool) -> None:
+        """Apply the configured lens focus mode without affecting PTZ tracking."""
+        backend = self._ptz_backend
+        if backend is None or not hasattr(backend, "set_autofocus"):
+            if enabled:
+                log.info(
+                    "camera_id=%s autofocus requested but this camera/backend has no focus control",
+                    self.camera_id,
+                )
+            return
+        try:
+            supported = bool(backend.set_autofocus(bool(enabled)))
+            if enabled and not supported:
+                log.info(
+                    "camera_id=%s autofocus is not supported by the connected camera",
+                    self.camera_id,
+                )
+        except Exception:
+            log.warning(
+                "camera_id=%s could not change autofocus mode", self.camera_id, exc_info=True
+            )
 
     def _maybe_start_ptz_pump(self) -> None:
         """Start the controller's fixed-rate command loop when the pump flag is ON.
