@@ -15,6 +15,7 @@ from autoptz.engine.ptz.base import (
     PTZCaps,
     PTZState,
     visca_pantilt_cmd,
+    visca_focus_mode_cmd,
     visca_preset_recall_cmd,
     visca_preset_set_cmd,
     visca_stop_cmd,
@@ -66,6 +67,10 @@ class MockBackend(PTZBackend):
 
     def close(self) -> None:
         self.closed = True
+
+
+def test_autofocus_is_opt_in_by_default() -> None:
+    assert PTZConfig().auto_focus is False
 
 
 def _cfg(**kw: object) -> PTZConfig:
@@ -120,6 +125,10 @@ class TestDataclasses:
 
 
 class TestViscaHelpers:
+    def test_autofocus_mode_command_bytes(self) -> None:
+        assert visca_focus_mode_cmd(True) == bytes([0x81, 0x01, 0x04, 0x38, 0x02, 0xFF])
+        assert visca_focus_mode_cmd(False) == bytes([0x81, 0x01, 0x04, 0x38, 0x03, 0xFF])
+
     def test_stop_cmd_bytes(self) -> None:
         cmd = visca_stop_cmd()
         assert cmd == bytes([0x81, 0x01, 0x06, 0x01, 0x15, 0x15, 0x03, 0x03, 0xFF])
