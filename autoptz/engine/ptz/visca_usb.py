@@ -27,6 +27,7 @@ from autoptz.engine.ptz.base import (
     PTZState,
     visca_home_cmd,
     visca_menu_cmd,
+    visca_focus_mode_cmd,
     visca_pantilt_cmd,
     visca_preset_recall_cmd,
     visca_preset_set_cmd,
@@ -180,6 +181,11 @@ class ViscaUSBBackend(PTZBackend):
     def osd_menu(self) -> None:
         """Toggle the camera's on-screen-display menu (no-op if unsupported)."""
         self._send(visca_menu_cmd())
+
+    def set_autofocus(self, enabled: bool) -> bool:
+        """Set VISCA lens focus mode (continuous auto or manual)."""
+        self._send(visca_focus_mode_cmd(bool(enabled)))
+        return True
 
     def close(self) -> None:
         try:
