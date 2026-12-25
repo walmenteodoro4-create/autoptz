@@ -188,6 +188,8 @@ class PtzPresetSlot(BaseModel, frozen=True):
 class PTZConfig(BaseModel, frozen=True):
     backend: Literal["auto", "ndi", "visca_ip", "visca_usb", "onvif", "digital"] = "auto"
     address: str | None = None
+    # Opt-in camera-lens autofocus. Only ONVIF Imaging and VISCA transports can command it.
+    auto_focus: bool = False
     # VISCA-USB serial baud rate.  Most legacy Sony cameras are 9600; many newer
     # USB PTZ cameras run at 115200 and *silently ignore* every command at the
     # wrong rate.  Used by the ``visca_usb`` backend; the ``auto`` backend probes
